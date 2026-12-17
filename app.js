@@ -420,7 +420,7 @@
                 <div class="trick-pitfall">⚠️ <strong>מלכודת נפוצה:</strong> ${formatRichText(tr.pitfall)}</div>
                 <div class="trick-card-actions">
                   <button type="button" class="btn btn-soft" data-jump-trick="${tid}">📋 הצג ${count} שאלות</button>
-                  <button type="button" class="btn btn-outline" data-gen-trick="${tid}">⚡ צור שאלה חדשה</button>
+                  <button type="button" class="btn btn-outline" data-gen-trick="${tid}">${GEN.hasTemplate(tid) ? "⚡ צור שאלה חדשה" : "🤖 פרומפט AI לטריק"}</button>
                 </div>
               </div>
             `;
@@ -454,12 +454,16 @@
       .map(t => {
         const items = Object.entries(TAX.tricks)
           .filter(([, tr]) => tr.type === t.id)
-          .map(([tid, tr]) => `
-            <label class="gen-trick-check">
-              <input type="checkbox" name="genTrick" value="${tid}" />
-              <span>${tr.name}</span>
-            </label>
-          `).join("");
+          .map(([tid, tr]) => {
+            const supported = GEN.hasTemplate(tid);
+            return `
+              <label class="gen-trick-check ${supported ? "" : "is-ai-only"}" title="${supported ? "נתמך במחולל האוטומטי" : "אין תבנית אוטומטית לטריק זה — השתמש ב-'העתק פרומפט ל-AI'"}">
+                <input type="checkbox" name="genTrick" value="${tid}" data-supported="${supported ? "1" : "0"}" />
+                <span>${tr.name}</span>
+                ${supported ? "" : `<span class="gen-ai-only-badge">AI בלבד</span>`}
+              </label>
+            `;
+          }).join("");
         return `
           <div class="gen-trick-group">
             <div class="gen-trick-group-title" style="color:${t.color};">${t.shortName}</div>
@@ -482,8 +486,13 @@
         ? `<span class="blind-mask">🙈 טריקים מוסתרים (בחינה עיוורת)</span>`
         : `<div class="tricks-list">${q.tricks.map(tid => `<span class="trick-chip">${getTrickObj(tid).name}</span>`).join("")}</div>`;
 
+      const fallbackHtml = q.fallbackTricks && q.fallbackTricks.length
+        ? `<div class="gen-fallback-banner">⚠️ <strong>שים לב:</strong> לטריק שבחרת (${q.fallbackTricks.map(tid => getTrickObj(tid).name).join(", ")}) אין עדיין תבנית אוטומטית במחולל, ולכן הוגרלה שאלה חלופית מאותה קטגוריה. לשאלה מדויקת על הטריק הזה לחץ על <strong>"🤖 העתק פרומפט ל-AI"</strong> למעלה.</div>`
+        : "";
+
       return `
         <div class="gen-card" data-gen-card="${idx}">
+          ${fallbackHtml}
           <div class="gen-card-header">
             <div>
               <span class="type-badge" style="color:${t.color}; background:${t.bg};">${t.shortName}</span>
@@ -699,11 +708,13 @@
     document.querySelectorAll('input[name="genTrick"]').forEach(cb => cb.checked = false);
   });
   els.genRandomTricksBtn.addEventListener("click", () => {
-    const cbs = [...document.querySelectorAll('input[name="genTrick"]')];
-    cbs.forEach(cb => cb.checked = false);
-    for (let i = 0; i < 3 && cbs.length; i++) {
-      const r = Math.floor(Math.random() * cbs.length);
-      cbs.splice(r, 1)[0].checked = true;
+    const allCbs = [...document.querySelectorAll('input[name="genTrick"]')];
+    allCbs.forEach(cb => cb.checked = false);
+    const supportedCbs = allCbs.filter(cb => cb.dataset.supported === "1");
+    const pool = supportedCbs.length ? supportedCbs : allCbs;
+    for (let i = 0; i < 3 && pool.length; i++) {
+      const r = Math.floor(Math.random() * pool.length);
+      pool.splice(r, 1)[0].checked = true;
     }
   });
   els.genWithoutAnsBtn.addEventListener("click", () => {

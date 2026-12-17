@@ -302,9 +302,19 @@ window.ALGEBRA_GENERATOR = (function () {
       title: "בדיקת תת-מרחב (הוכחה מול הפרכה)",
       type: "vector_spaces",
       subtype: "v_subspace_check",
-      tricks: ["sum_of_squares_trick", "zero_vec_check", "subspace_counterexample"],
-      generate() {
-        const mode = pick(["squares", "non_homog", "abs_val"]);
+      tricks: ["sum_of_squares_trick", "subspace_closure", "zero_vec_check", "subspace_counterexample"],
+      generate(selectedTrickIds = []) {
+        const modeCandidates = [];
+        if (selectedTrickIds.includes("sum_of_squares_trick") || selectedTrickIds.includes("subspace_closure")) {
+          modeCandidates.push("squares");
+        }
+        if (selectedTrickIds.includes("zero_vec_check")) {
+          modeCandidates.push("non_homog");
+        }
+        if (selectedTrickIds.includes("subspace_counterexample")) {
+          modeCandidates.push("abs_val");
+        }
+        const mode = pick(modeCandidates.length ? modeCandidates : ["squares", "non_homog", "abs_val"]);
         if (mode === "squares") {
           const k = randInt(2, 5);
           return {
@@ -440,12 +450,20 @@ window.ALGEBRA_GENERATOR = (function () {
     }
   ];
 
+  const supportedTrickIds = new Set(templates.flatMap(t => t.tricks));
+
+  function hasTemplate(trickId) {
+    return supportedTrickIds.has(trickId);
+  }
+
   function generateByTricks(selectedTrickIds) {
     let pool = templates;
+    let fallbackTricks = null;
     if (selectedTrickIds && selectedTrickIds.length > 0) {
       pool = templates.filter(t => t.tricks.some(tr => selectedTrickIds.includes(tr)));
       if (pool.length === 0) {
-        // אם נבחר טריק שאין לו תבנית ייעודית, נסנן לפי סוג הטריק
+        // אם נבחר טריק שאין לו תבנית ייעודית, נסנן לפי סוג הטריק ונסמן fallback
+        fallbackTricks = [...selectedTrickIds];
         const types = new Set(
           selectedTrickIds
             .map(id => window.ALGEBRA_TAXONOMY.tricks[id]?.type)
@@ -456,10 +474,11 @@ window.ALGEBRA_GENERATOR = (function () {
       if (pool.length === 0) pool = templates;
     }
     const chosen = pick(pool);
-    const result = chosen.generate();
+    const result = chosen.generate(selectedTrickIds || []);
     result.id = "gen-" + Date.now() + "-" + Math.floor(Math.random() * 1000);
     result.source = "שאלה מיוצרת • מחולל טריקים";
     result.isGenerated = true;
+    if (fallbackTricks) result.fallbackTricks = fallbackTricks;
     return result;
   }
 
@@ -467,9 +486,14 @@ window.ALGEBRA_GENERATOR = (function () {
     const picked = [];
     const usedIds = new Set();
     let pool = templates;
+    let fallbackTricks = null;
     if (selectedTrickIds && selectedTrickIds.length > 0) {
       const exact = templates.filter(t => t.tricks.some(tr => selectedTrickIds.includes(tr)));
-      if (exact.length > 0) pool = exact;
+      if (exact.length > 0) {
+        pool = exact;
+      } else {
+        fallbackTricks = [...selectedTrickIds];
+      }
     }
     for (let i = 0; i < count; i++) {
       let candidates = pool.filter(t => !usedIds.has(t.id));
@@ -477,10 +501,11 @@ window.ALGEBRA_GENERATOR = (function () {
       if (candidates.length === 0) break;
       const t = pick(candidates);
       usedIds.add(t.id);
-      const q = t.generate();
+      const q = t.generate(selectedTrickIds || []);
       q.id = "gen-" + Date.now() + "-" + i;
       q.source = `שאלה מיוצרת ${i + 1}/${count}`;
       q.isGenerated = true;
+      if (i === 0 && fallbackTricks) q.fallbackTricks = fallbackTricks;
       picked.push(q);
     }
     return picked;
@@ -502,6 +527,8 @@ ${trickNames.map((n, i) => `${i + 1}. ${n}`).join("\n")}
 
   return {
     templates,
+    supportedTrickIds,
+    hasTemplate,
     generateByTricks,
     generateComboExam,
     buildAiPrompt

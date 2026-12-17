@@ -315,9 +315,9 @@ tbody tr.row-solved { background: rgba(16, 185, 129, 0.04); }
   gap: 5px;
 }
 .trick-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
+  display: inline-block;
+  text-align: start;
+  line-height: 1.45;
   padding: 3px 9px;
   border-radius: 7px;
   background: var(--surface-2);
@@ -545,7 +545,32 @@ tbody tr.row-solved { background: rgba(16, 185, 129, 0.04); }
   cursor: pointer;
 }
 .gen-trick-check:hover { background: var(--surface-2); }
-.gen-trick-check input { accent-color: var(--primary); }
+.gen-trick-check input { accent-color: var(--primary); flex-shrink: 0; }
+.gen-trick-check.is-ai-only {
+  color: var(--text-muted);
+}
+.gen-ai-only-badge {
+  margin-right: auto;
+  flex-shrink: 0;
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.gen-fallback-banner {
+  background: var(--warn-bg, rgba(245, 158, 11, 0.12));
+  border: 1px solid var(--warn-border, rgba(245, 158, 11, 0.4));
+  color: var(--text);
+  border-radius: 10px;
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  font-size: 0.86rem;
+  line-height: 1.5;
+}
 
 .gen-main {
   display: flex;
