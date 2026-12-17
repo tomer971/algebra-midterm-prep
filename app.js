@@ -5,31 +5,16 @@
   const GEN = window.ALGEBRA_GENERATOR;
 
   const STORAGE_KEY = "algebra_midterm_state_v1";
-  const SYNC_CODE_KEY = "algebra_midterm_sync_code_v1";
-  const DEFAULT_SYNC_CODE = "tomer-algebra";
   const SUPABASE_URL = "https://wdjwcavtqaobttbfdbrj.supabase.co";
   const SUPABASE_KEY = "sb_publishable_QdxbFokvcyYbAQxbTk-4VA_WO6zwCtt";
+  const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 
-  let syncCode = loadSyncCode();
+  let currentUser = null;
+  let authMode = "login";
   let syncTimer = null;
   let state = loadState();
   let filteredQuestions = [];
   let currentModalIndex = -1;
-
-  function loadSyncCode() {
-    try {
-      const params = new URLSearchParams(window.location.search);
-      const fromUrl = (params.get("sync") || "").trim();
-      if (fromUrl.length >= 3 && fromUrl.length <= 64) {
-        localStorage.setItem(SYNC_CODE_KEY, fromUrl);
-        return fromUrl;
-      }
-      const saved = (localStorage.getItem(SYNC_CODE_KEY) || "").trim();
-      return saved.length >= 3 ? saved : DEFAULT_SYNC_CODE;
-    } catch {
-      return DEFAULT_SYNC_CODE;
-    }
-  }
 
   function loadState() {
     try {
@@ -50,88 +35,92 @@
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch {}
-    if (!skipCloud) scheduleCloudPush();
+    if (!skipCloud && currentUser && sb) {
+      scheduleCloudPush();
+    }
   }
 
-  function setSyncLabel(text, title) {
-    if (!els.syncBtn) return;
-    els.syncBtn.textContent = text;
-    if (title) els.syncBtn.title = title;
+  function getUserDisplayName(user) {
+    if (!user) return "";
+    const meta = user.user_metadata || {};
+    if (meta.display_name && meta.display_name.trim()) return meta.display_name.trim();
+    return (user.email || "").split("@")[0] || "משתמש";
   }
 
-  function hasLocalMarks() {
-    return Object.values(state.solved).some(Boolean) || Object.values(state.review).some(Boolean);
+  function updateAuthButton(syncState) {
+    if (!els.authBtn) return;
+    if (!currentUser) {
+      els.authBtn.textContent = "👤 התחבר / הירשם";
+      els.authBtn.title = "התחבר או הירשם לסנכרון ההתקדמות";
+      return;
+    }
+    const name = getUserDisplayName(currentUser);
+    if (syncState === "saving") {
+      els.authBtn.textContent = `☁️ ${name} (שומר...)`;
+    } else if (syncState === "error") {
+      els.authBtn.textContent = `⚠️ ${name} (שגיאת סנכרון)`;
+    } else {
+      els.authBtn.textContent = `👤 ${name} ✓`;
+      els.authBtn.title = `מחובר בתור ${currentUser.email} — לחץ לפרטי חשבון`;
+    }
   }
 
   function scheduleCloudPush() {
-    setSyncLabel("☁️ מסנכרן...", `קוד סנכרון: ${syncCode}`);
+    updateAuthButton("saving");
     clearTimeout(syncTimer);
-    syncTimer = setTimeout(pushToCloud, 350);
+    syncTimer = setTimeout(pushUserProgress, 350);
   }
 
-  async function pushToCloud() {
+  async function pushUserProgress() {
+    if (!currentUser || !sb) return;
     try {
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/study_progress?on_conflict=sync_code`, {
-        method: "POST",
-        headers: {
-          "apikey": SUPABASE_KEY,
-          "Content-Type": "application/json",
-          "Prefer": "resolution=merge-duplicates,return=representation"
-        },
-        body: JSON.stringify({
-          sync_code: syncCode,
+      const { error } = await sb.from("user_progress").upsert(
+        {
+          user_id: currentUser.id,
+          display_name: getUserDisplayName(currentUser),
           solved: state.solved,
           review: state.review,
           theme: state.theme,
           updated_at: state.updatedAt || new Date().toISOString()
-        })
-      });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const rows = await res.json();
-      if (rows && rows[0] && rows[0].updated_at) {
-        state.updatedAt = rows[0].updated_at;
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
-      }
-      setSyncLabel("☁️ מסונכרן ✓", `מסונכרן לענן (קוד: ${syncCode}) — לחץ לשינוי קוד`);
+        },
+        { onConflict: "user_id" }
+      );
+      if (error) throw error;
+      updateAuthButton("synced");
     } catch {
-      setSyncLabel("⚠️ סנכרון נכשל", "שגיאה בסנכרון לענן — ההתקדמות שמורה מקומית");
+      updateAuthButton("error");
     }
   }
 
-  async function syncFromCloud() {
-    setSyncLabel("☁️ טוען...", `קוד סנכרון: ${syncCode}`);
+  async function loadUserProgress(user) {
+    if (!user || !sb) return;
+    updateAuthButton("saving");
     try {
-      const res = await fetch(
-        `${SUPABASE_URL}/rest/v1/study_progress?sync_code=eq.${encodeURIComponent(syncCode)}&select=solved,review,theme,updated_at`,
-        { headers: { "apikey": SUPABASE_KEY } }
-      );
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const rows = await res.json();
-      if (rows && rows.length > 0) {
-        const remote = rows[0];
-        const remoteTime = remote.updated_at ? Date.parse(remote.updated_at) : 0;
-        const localTime = state.updatedAt ? Date.parse(state.updatedAt) : 0;
-        if (!hasLocalMarks() || remoteTime >= localTime) {
-          state.solved = remote.solved || {};
-          state.review = remote.review || {};
-          state.theme = remote.theme || state.theme || "light";
-          state.updatedAt = remote.updated_at || new Date().toISOString();
-          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
-          applyTheme();
-          updateStats();
-          renderTable();
-          if (currentModalIndex >= 0 && !els.modal.classList.contains("hidden")) {
-            updateModalStatusButtons();
-          }
-        } else {
-          await pushToCloud();
+      const { data, error } = await sb
+        .from("user_progress")
+        .select("display_name, solved, review, theme, updated_at")
+        .eq("user_id", user.id)
+        .maybeSingle();
+      if (error) throw error;
+
+      if (data) {
+        state.solved = data.solved || {};
+        state.review = data.review || {};
+        state.theme = data.theme || state.theme || "light";
+        state.updatedAt = data.updated_at || new Date().toISOString();
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+        applyTheme();
+        updateStats();
+        renderTable();
+        if (currentModalIndex >= 0 && !els.modal.classList.contains("hidden")) {
+          updateModalStatusButtons();
         }
-      } else if (hasLocalMarks()) {
-        await pushToCloud();
+      } else {
+        await pushUserProgress();
       }
-      setSyncLabel("☁️ מסונכרן ✓", `מסונכרן לענן (קוד: ${syncCode}) — לחץ לשינוי קוד`);
+      updateAuthButton("synced");
     } catch {
-      setSyncLabel("⚠️ אופליין", "לא ניתן להתחבר לענן כרגע — עובד מקומית");
+      updateAuthButton("error");
     }
   }
 
@@ -141,7 +130,23 @@
     toggleBlindMode: document.getElementById("toggleBlindMode"),
     blindModePill: document.getElementById("blindModePill"),
     themeToggleBtn: document.getElementById("themeToggleBtn"),
-    syncBtn: document.getElementById("syncBtn"),
+    authBtn: document.getElementById("authBtn"),
+    authModal: document.getElementById("authModal"),
+    closeAuthModalBtn: document.getElementById("closeAuthModalBtn"),
+    authLoggedOutView: document.getElementById("authLoggedOutView"),
+    authLoggedInView: document.getElementById("authLoggedInView"),
+    authTabLogin: document.getElementById("authTabLogin"),
+    authTabSignup: document.getElementById("authTabSignup"),
+    authForm: document.getElementById("authForm"),
+    authNameGroup: document.getElementById("authNameGroup"),
+    authNameInput: document.getElementById("authNameInput"),
+    authEmailInput: document.getElementById("authEmailInput"),
+    authPasswordInput: document.getElementById("authPasswordInput"),
+    authMessage: document.getElementById("authMessage"),
+    authSubmitBtn: document.getElementById("authSubmitBtn"),
+    authUserDisplay: document.getElementById("authUserDisplay"),
+    authUserEmail: document.getElementById("authUserEmail"),
+    authLogoutBtn: document.getElementById("authLogoutBtn"),
     statTotal: document.getElementById("statTotal"),
     statSolved: document.getElementById("statSolved"),
     statReview: document.getElementById("statReview"),
@@ -785,24 +790,139 @@
   renderTable();
   renderTricksMap();
   renderGeneratorChecklist();
-  syncFromCloud();
 
-  if (els.syncBtn) {
-    els.syncBtn.addEventListener("click", () => {
-      const next = window.prompt(
-        "הזן קוד סנכרון (לפחות 3 תווים) כדי לסנכרן התקדמות בין הטלפון למחשב:",
-        syncCode
-      );
-      if (next === null) return;
-      const cleaned = next.trim();
-      if (cleaned.length < 3 || cleaned.length > 64) {
-        showToast("קוד הסנכרון חייב להיות באורך 3–64 תווים");
+  // Auth modal & Supabase session management
+  function setAuthMode(mode) {
+    authMode = mode;
+    const isSignup = mode === "signup";
+    els.authTabLogin.className = isSignup ? "btn btn-outline" : "btn btn-primary";
+    els.authTabSignup.className = isSignup ? "btn btn-primary" : "btn btn-outline";
+    els.authNameGroup.classList.toggle("hidden", !isSignup);
+    els.authNameInput.required = isSignup;
+    els.authSubmitBtn.textContent = isSignup ? "צור חשבון" : "התחבר";
+    els.authPasswordInput.autocomplete = isSignup ? "new-password" : "current-password";
+    hideAuthMessage();
+  }
+
+  function showAuthMessage(text, type) {
+    els.authMessage.textContent = text;
+    els.authMessage.className = `auth-message ${type}`;
+  }
+
+  function hideAuthMessage() {
+    els.authMessage.className = "auth-message hidden";
+    els.authMessage.textContent = "";
+  }
+
+  function renderAuthModalState() {
+    if (currentUser) {
+      els.authLoggedOutView.classList.add("hidden");
+      els.authLoggedInView.classList.remove("hidden");
+      els.authUserDisplay.textContent = getUserDisplayName(currentUser);
+      els.authUserEmail.textContent = currentUser.email || "";
+    } else {
+      els.authLoggedInView.classList.add("hidden");
+      els.authLoggedOutView.classList.remove("hidden");
+      setAuthMode(authMode);
+    }
+  }
+
+  function openAuthModal() {
+    renderAuthModalState();
+    els.authModal.classList.remove("hidden");
+  }
+
+  function closeAuthModal() {
+    els.authModal.classList.add("hidden");
+  }
+
+  if (els.authBtn) {
+    els.authBtn.addEventListener("click", openAuthModal);
+    els.closeAuthModalBtn.addEventListener("click", closeAuthModal);
+    els.authModal.addEventListener("click", e => {
+      if (e.target === els.authModal) closeAuthModal();
+    });
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && !els.authModal.classList.contains("hidden")) closeAuthModal();
+    });
+    els.authTabLogin.addEventListener("click", () => setAuthMode("login"));
+    els.authTabSignup.addEventListener("click", () => setAuthMode("signup"));
+
+    els.authForm.addEventListener("submit", async e => {
+      e.preventDefault();
+      if (!sb) {
+        showAuthMessage("שגיאה בטעינת שירות ההתחברות", "error");
         return;
       }
-      syncCode = cleaned;
-      try { localStorage.setItem(SYNC_CODE_KEY, syncCode); } catch {}
-      syncFromCloud();
-      showToast(`קוד סנכרון עודכן ל-${syncCode}`);
+      hideAuthMessage();
+      const email = els.authEmailInput.value.trim();
+      const password = els.authPasswordInput.value;
+      const displayName = els.authNameInput.value.trim();
+
+      els.authSubmitBtn.disabled = true;
+      try {
+        if (authMode === "signup") {
+          const { data, error } = await sb.auth.signUp({
+            email,
+            password,
+            options: { data: { display_name: displayName || email.split("@")[0] } }
+          });
+          if (error) throw error;
+          if (data.session) {
+            currentUser = data.user;
+            await loadUserProgress(currentUser);
+            closeAuthModal();
+            showToast(`ברוך הבא, ${getUserDisplayName(currentUser)}!`);
+          } else {
+            showAuthMessage("נשלח מייל אימות לכתובת שלך. אשר אותו ולאחר מכן התחבר.", "success");
+          }
+        } else {
+          const { data, error } = await sb.auth.signInWithPassword({ email, password });
+          if (error) throw error;
+          currentUser = data.user;
+          await loadUserProgress(currentUser);
+          closeAuthModal();
+          showToast(`שלום, ${getUserDisplayName(currentUser)}!`);
+        }
+      } catch (err) {
+        showAuthMessage(err.message || "שגיאה בהתחברות", "error");
+      } finally {
+        els.authSubmitBtn.disabled = false;
+      }
+    });
+
+    els.authLogoutBtn.addEventListener("click", async () => {
+      if (!sb) return;
+      await sb.auth.signOut();
+      currentUser = null;
+      state = { solved: {}, review: {}, theme: state.theme || "light", updatedAt: null };
+      try { localStorage.removeItem(STORAGE_KEY); } catch {}
+      updateStats();
+      renderTable();
+      updateAuthButton();
+      closeAuthModal();
+      showToast("התנתקת מהחשבון");
+    });
+  }
+
+  if (sb) {
+    sb.auth.getSession().then(({ data }) => {
+      if (data && data.session && data.session.user) {
+        currentUser = data.session.user;
+        loadUserProgress(currentUser);
+      } else {
+        updateAuthButton();
+      }
+    });
+
+    sb.auth.onAuthStateChange((event, session) => {
+      if (event === "SIGNED_OUT") {
+        currentUser = null;
+        updateAuthButton();
+      } else if (session && session.user) {
+        currentUser = session.user;
+        updateAuthButton();
+      }
     });
   }
 

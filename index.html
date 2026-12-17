@@ -29,7 +29,7 @@
           <span>🙈 מצב בחינה עיוורת</span>
         </label>
         <button class="btn btn-outline" id="themeToggleBtn" type="button">🌙 מצב כהה</button>
-        <button class="btn btn-outline" id="syncBtn" type="button" title="סנכרון התקדמות בין מכשירים">☁️ סנכרון</button>
+        <button class="btn btn-outline" id="authBtn" type="button" title="התחבר או הירשם לסנכרון ההתקדמות">👤 התחבר / הירשם</button>
       </div>
     </div>
   </header>
@@ -199,9 +199,50 @@
     </div>
   </div>
 
+  <!-- Auth Modal -->
+  <div id="authModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-dialog auth-modal-dialog">
+      <div class="modal-header">
+        <h2 id="authModalTitle" style="margin:0; font-size:1.1rem;">👤 חשבון וסנכרון התקדמות</h2>
+        <button class="icon-btn" id="closeAuthModalBtn" type="button" title="סגור (Esc)">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="authLoggedOutView">
+          <div class="auth-tabs">
+            <button class="btn btn-primary" id="authTabLogin" type="button">התחברות</button>
+            <button class="btn btn-outline" id="authTabSignup" type="button">הרשמה (חבר חדש)</button>
+          </div>
+          <form id="authForm" class="auth-form">
+            <div class="filter-group hidden" id="authNameGroup">
+              <label for="authNameInput">שם תצוגה</label>
+              <input type="text" id="authNameInput" placeholder="לדוגמה: תומר" maxlength="40" />
+            </div>
+            <div class="filter-group">
+              <label for="authEmailInput">אימייל</label>
+              <input type="email" id="authEmailInput" placeholder="name@example.com" required autocomplete="email" />
+            </div>
+            <div class="filter-group">
+              <label for="authPasswordInput">סיסמה (לפחות 6 תווים)</label>
+              <input type="password" id="authPasswordInput" placeholder="••••••" minlength="6" required autocomplete="current-password" />
+            </div>
+            <div id="authMessage" class="auth-message hidden"></div>
+            <button class="btn btn-primary" id="authSubmitBtn" type="submit">התחבר</button>
+          </form>
+        </div>
+        <div id="authLoggedInView" class="auth-account-box hidden">
+          <div>מחובר בתור: <strong id="authUserDisplay"></strong></div>
+          <div style="color:var(--text-muted); font-size:0.85rem;" id="authUserEmail"></div>
+          <div class="auth-message success" id="authSyncStatus">☁️ ההתקדמות שלך נשמרת ומסונכרנת אוטומטית בין כל המכשירים.</div>
+          <button class="btn btn-outline" id="authLogoutBtn" type="button">🚪 התנתק</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast"></div>
 
   <!-- Data & App Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
   <script src="data/tricks.js"></script>
   <script src="data/questions-ch1-2.js"></script>
   <script src="data/questions-ch3-4.js"></script>
