@@ -5,9 +5,31 @@
   const GEN = window.ALGEBRA_GENERATOR;
 
   const STORAGE_KEY = "algebra_midterm_state_v1";
+  const SYNC_CODE_KEY = "algebra_midterm_sync_code_v1";
+  const DEFAULT_SYNC_CODE = "tomer-algebra";
+  const SUPABASE_URL = "https://wdjwcavtqaobttbfdbrj.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_QdxbFokvcyYbAQxbTk-4VA_WO6zwCtt";
+
+  let syncCode = loadSyncCode();
+  let syncTimer = null;
   let state = loadState();
   let filteredQuestions = [];
   let currentModalIndex = -1;
+
+  function loadSyncCode() {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const fromUrl = (params.get("sync") || "").trim();
+      if (fromUrl.length >= 3 && fromUrl.length <= 64) {
+        localStorage.setItem(SYNC_CODE_KEY, fromUrl);
+        return fromUrl;
+      }
+      const saved = (localStorage.getItem(SYNC_CODE_KEY) || "").trim();
+      return saved.length >= 3 ? saved : DEFAULT_SYNC_CODE;
+    } catch {
+      return DEFAULT_SYNC_CODE;
+    }
+  }
 
   function loadState() {
     try {
@@ -15,17 +37,102 @@
       return {
         solved: saved.solved || {},
         review: saved.review || {},
-        theme: saved.theme || "light"
+        theme: saved.theme || "light",
+        updatedAt: saved.updatedAt || null
       };
     } catch {
-      return { solved: {}, review: {}, theme: "light" };
+      return { solved: {}, review: {}, theme: "light", updatedAt: null };
     }
   }
 
-  function saveState() {
+  function saveState(skipCloud) {
+    state.updatedAt = new Date().toISOString();
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch {}
+    if (!skipCloud) scheduleCloudPush();
+  }
+
+  function setSyncLabel(text, title) {
+    if (!els.syncBtn) return;
+    els.syncBtn.textContent = text;
+    if (title) els.syncBtn.title = title;
+  }
+
+  function hasLocalMarks() {
+    return Object.values(state.solved).some(Boolean) || Object.values(state.review).some(Boolean);
+  }
+
+  function scheduleCloudPush() {
+    setSyncLabel("☁️ מסנכרן...", `קוד סנכרון: ${syncCode}`);
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(pushToCloud, 350);
+  }
+
+  async function pushToCloud() {
+    try {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/study_progress?on_conflict=sync_code`, {
+        method: "POST",
+        headers: {
+          "apikey": SUPABASE_KEY,
+          "Content-Type": "application/json",
+          "Prefer": "resolution=merge-duplicates,return=representation"
+        },
+        body: JSON.stringify({
+          sync_code: syncCode,
+          solved: state.solved,
+          review: state.review,
+          theme: state.theme,
+          updated_at: state.updatedAt || new Date().toISOString()
+        })
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const rows = await res.json();
+      if (rows && rows[0] && rows[0].updated_at) {
+        state.updatedAt = rows[0].updated_at;
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+      }
+      setSyncLabel("☁️ מסונכרן ✓", `מסונכרן לענן (קוד: ${syncCode}) — לחץ לשינוי קוד`);
+    } catch {
+      setSyncLabel("⚠️ סנכרון נכשל", "שגיאה בסנכרון לענן — ההתקדמות שמורה מקומית");
+    }
+  }
+
+  async function syncFromCloud() {
+    setSyncLabel("☁️ טוען...", `קוד סנכרון: ${syncCode}`);
+    try {
+      const res = await fetch(
+        `${SUPABASE_URL}/rest/v1/study_progress?sync_code=eq.${encodeURIComponent(syncCode)}&select=solved,review,theme,updated_at`,
+        { headers: { "apikey": SUPABASE_KEY } }
+      );
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const rows = await res.json();
+      if (rows && rows.length > 0) {
+        const remote = rows[0];
+        const remoteTime = remote.updated_at ? Date.parse(remote.updated_at) : 0;
+        const localTime = state.updatedAt ? Date.parse(state.updatedAt) : 0;
+        if (!hasLocalMarks() || remoteTime >= localTime) {
+          state.solved = remote.solved || {};
+          state.review = remote.review || {};
+          state.theme = remote.theme || state.theme || "light";
+          state.updatedAt = remote.updated_at || new Date().toISOString();
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+          applyTheme();
+          updateStats();
+          renderTable();
+          if (currentModalIndex >= 0 && !els.modal.classList.contains("hidden")) {
+            updateModalStatusButtons();
+          }
+        } else {
+          await pushToCloud();
+        }
+      } else if (hasLocalMarks()) {
+        await pushToCloud();
+      }
+      setSyncLabel("☁️ מסונכרן ✓", `מסונכרן לענן (קוד: ${syncCode}) — לחץ לשינוי קוד`);
+    } catch {
+      setSyncLabel("⚠️ אופליין", "לא ניתן להתחבר לענן כרגע — עובד מקומית");
+    }
   }
 
   // DOM refs
@@ -34,6 +141,7 @@
     toggleBlindMode: document.getElementById("toggleBlindMode"),
     blindModePill: document.getElementById("blindModePill"),
     themeToggleBtn: document.getElementById("themeToggleBtn"),
+    syncBtn: document.getElementById("syncBtn"),
     statTotal: document.getElementById("statTotal"),
     statSolved: document.getElementById("statSolved"),
     statReview: document.getElementById("statReview"),
@@ -677,6 +785,26 @@
   renderTable();
   renderTricksMap();
   renderGeneratorChecklist();
+  syncFromCloud();
+
+  if (els.syncBtn) {
+    els.syncBtn.addEventListener("click", () => {
+      const next = window.prompt(
+        "הזן קוד סנכרון (לפחות 3 תווים) כדי לסנכרן התקדמות בין הטלפון למחשב:",
+        syncCode
+      );
+      if (next === null) return;
+      const cleaned = next.trim();
+      if (cleaned.length < 3 || cleaned.length > 64) {
+        showToast("קוד הסנכרון חייב להיות באורך 3–64 תווים");
+        return;
+      }
+      syncCode = cleaned;
+      try { localStorage.setItem(SYNC_CODE_KEY, syncCode); } catch {}
+      syncFromCloud();
+      showToast(`קוד סנכרון עודכן ל-${syncCode}`);
+    });
+  }
 
   // Re-render math once deferred KaTeX finishes loading
   window.addEventListener("load", () => {
