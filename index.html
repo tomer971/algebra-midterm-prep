@@ -129,6 +129,18 @@
 
     <!-- TAB 2: Tricks & Subtypes Map -->
     <section id="tricksTab" class="tab-panel">
+      <div class="tricks-progress-card">
+        <div class="tricks-progress-info">
+          <span class="tricks-progress-label">🧠 שליטה בטריקים: <strong id="tricksUnderstoodCount">0</strong> / <strong id="tricksTotalCount">0</strong> הובנו</span>
+          <div class="progress-bar-wrap tricks-bar-wrap">
+            <div class="progress-bar-fill" id="tricksProgressBarFill"></div>
+          </div>
+        </div>
+        <label class="toggle-pill tricks-filter-pill" title="מציג רק טריקים שטרם סימנת כהבנתי">
+          <input type="checkbox" id="toggleUnunderstoodOnly" />
+          <span>🔍 רק טריקים שעוד לא הבנתי</span>
+        </label>
+      </div>
       <div id="tricksMapContainer"></div>
     </section>
 
@@ -194,6 +206,40 @@
         <div style="display:flex; gap:8px;">
           <button class="btn btn-outline" id="modalPrevBtn" type="button">→ הקודמת</button>
           <button class="btn btn-outline" id="modalNextBtn" type="button">הבאה ←</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Trick Video Lightbox Modal -->
+  <div id="trickVideoModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-dialog video-modal-dialog">
+      <div class="modal-header">
+        <div>
+          <div id="videoModalMeta" style="font-size:0.8rem; color:var(--text-muted); margin-bottom:4px;">🎬 סרטון הסבר בסגנון 3Blue1Brown</div>
+          <h2 id="videoModalTitle" style="margin:0; font-size:1.12rem;"></h2>
+        </div>
+        <button class="icon-btn" id="closeVideoModalBtn" type="button" title="סגור (Esc)">✕</button>
+      </div>
+      <div class="modal-body video-modal-body">
+        <div class="video-player-wrap">
+          <video id="trickVideoPlayer" controls playsinline preload="metadata"></video>
+        </div>
+        <div id="videoModalError" class="video-error-box hidden">
+          ⏳ הסרטון לטריק זה נמצא בתהליך יצירה והעלאה — נסה שוב בעוד מספר דקות!
+        </div>
+      </div>
+      <div class="modal-footer video-modal-footer">
+        <label class="trick-understood-label modal-understood-label">
+          <input type="checkbox" id="videoModalUnderstoodCb" />
+          <span>✓ הבנתי את הטריק</span>
+        </label>
+        <div class="speed-controls" aria-label="מהירות צפייה">
+          <span style="font-size:0.82rem; color:var(--text-muted);">מהירות:</span>
+          <button type="button" class="btn btn-outline speed-btn active" data-speed="1">1x</button>
+          <button type="button" class="btn btn-outline speed-btn" data-speed="1.25">1.25x</button>
+          <button type="button" class="btn btn-outline speed-btn" data-speed="1.5">1.5x</button>
+          <button type="button" class="btn btn-outline speed-btn" data-speed="2">2x</button>
         </div>
       </div>
     </div>

@@ -7,6 +7,7 @@
   const STORAGE_KEY = "algebra_midterm_state_v1";
   const SUPABASE_URL = "https://wdjwcavtqaobttbfdbrj.supabase.co";
   const SUPABASE_KEY = "sb_publishable_QdxbFokvcyYbAQxbTk-4VA_WO6zwCtt";
+  const TRICK_VIDEO_BASE = `${SUPABASE_URL}/storage/v1/object/public/trick-videos`;
   const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 
   let currentUser = null;
@@ -15,6 +16,7 @@
   let state = loadState();
   let filteredQuestions = [];
   let currentModalIndex = -1;
+  let currentVideoTrickId = null;
 
   function loadState() {
     try {
@@ -22,11 +24,12 @@
       return {
         solved: saved.solved || {},
         review: saved.review || {},
+        understoodTricks: saved.understoodTricks || {},
         theme: saved.theme || "light",
         updatedAt: saved.updatedAt || null
       };
     } catch {
-      return { solved: {}, review: {}, theme: "light", updatedAt: null };
+      return { solved: {}, review: {}, understoodTricks: {}, theme: "light", updatedAt: null };
     }
   }
 
@@ -80,6 +83,7 @@
           display_name: getUserDisplayName(currentUser),
           solved: state.solved,
           review: state.review,
+          understood_tricks: state.understoodTricks || {},
           theme: state.theme,
           updated_at: state.updatedAt || new Date().toISOString()
         },
@@ -98,7 +102,7 @@
     try {
       const { data, error } = await sb
         .from("user_progress")
-        .select("display_name, solved, review, theme, updated_at")
+        .select("display_name, solved, review, understood_tricks, theme, updated_at")
         .eq("user_id", user.id)
         .maybeSingle();
       if (error) throw error;
@@ -106,12 +110,14 @@
       if (data) {
         state.solved = data.solved || {};
         state.review = data.review || {};
+        state.understoodTricks = data.understood_tricks || {};
         state.theme = data.theme || state.theme || "light";
         state.updatedAt = data.updated_at || new Date().toISOString();
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
         applyTheme();
         updateStats();
         renderTable();
+        renderTricksMap();
         if (currentModalIndex >= 0 && !els.modal.classList.contains("hidden")) {
           updateModalStatusButtons();
         }
@@ -162,6 +168,16 @@
     resetFiltersBtn: document.getElementById("resetFiltersBtn"),
     tableBody: document.getElementById("questionsTableBody"),
     tricksMapContainer: document.getElementById("tricksMapContainer"),
+    tricksUnderstoodCount: document.getElementById("tricksUnderstoodCount"),
+    tricksTotalCount: document.getElementById("tricksTotalCount"),
+    tricksProgressBarFill: document.getElementById("tricksProgressBarFill"),
+    toggleUnunderstoodOnly: document.getElementById("toggleUnunderstoodOnly"),
+    trickVideoModal: document.getElementById("trickVideoModal"),
+    closeVideoModalBtn: document.getElementById("closeVideoModalBtn"),
+    videoModalTitle: document.getElementById("videoModalTitle"),
+    trickVideoPlayer: document.getElementById("trickVideoPlayer"),
+    videoModalError: document.getElementById("videoModalError"),
+    videoModalUnderstoodCb: document.getElementById("videoModalUnderstoodCb"),
     genTricksChecklist: document.getElementById("genTricksChecklist"),
     genClearTricksBtn: document.getElementById("genClearTricksBtn"),
     genRandomTricksBtn: document.getElementById("genRandomTricksBtn"),
@@ -400,51 +416,122 @@
   function renderTricksMap() {
     const pool = getActivePool();
     const midtermOnly = els.toggleMidtermOnly.checked;
+    const onlyUnunderstood = els.toggleUnunderstoodOnly ? els.toggleUnunderstoodOnly.checked : false;
+    const understoodMap = state.understoodTricks || {};
 
-    els.tricksMapContainer.innerHTML = TAX.types
-      .filter(t => !midtermOnly || t.isMidtermCore)
-      .map(t => {
-        const subBlocks = t.subtypes.map(sub => {
-          const subTricks = Object.entries(TAX.tricks).filter(([, tr]) => tr.type === t.id && tr.subtype === sub.id);
-          if (subTricks.length === 0) return "";
-          const cards = subTricks.map(([tid, tr]) => {
-            const count = pool.filter(q => q.tricks.includes(tid)).length;
-            return `
-              <div class="trick-card">
-                <div class="trick-card-head">
-                  <h4>${tr.name}</h4>
-                  <span class="count-pill">${count} שאלות</span>
-                </div>
-                <div class="trick-detail"><strong>מתי מזהים?</strong> ${formatRichText(tr.when)}</div>
-                <div class="trick-detail"><strong>איך הטריק עובד?</strong> ${formatRichText(tr.how)}</div>
-                <div class="trick-pitfall">⚠️ <strong>מלכודת נפוצה:</strong> ${formatRichText(tr.pitfall)}</div>
-                <div class="trick-card-actions">
-                  <button type="button" class="btn btn-soft" data-jump-trick="${tid}">📋 הצג ${count} שאלות</button>
-                  <button type="button" class="btn btn-outline" data-gen-trick="${tid}">${GEN.hasTemplate(tid) ? "⚡ צור שאלה חדשה" : "🤖 פרומפט AI לטריק"}</button>
-                </div>
-              </div>
-            `;
-          }).join("");
+    const visibleTypes = TAX.types.filter(t => !midtermOnly || t.isMidtermCore);
+    const allVisibleTricks = Object.entries(TAX.tricks).filter(([, tr]) => {
+      const t = getTypeObj(tr.type);
+      return !midtermOnly || t.isMidtermCore;
+    });
+    const understoodCount = allVisibleTricks.filter(([tid]) => Boolean(understoodMap[tid])).length;
+    const totalTricks = allVisibleTricks.length;
+    if (els.tricksUnderstoodCount) els.tricksUnderstoodCount.textContent = understoodCount;
+    if (els.tricksTotalCount) els.tricksTotalCount.textContent = totalTricks;
+    if (els.tricksProgressBarFill) {
+      els.tricksProgressBarFill.style.width = `${totalTricks ? Math.round((understoodCount / totalTricks) * 100) : 0}%`;
+    }
+
+    const sectionsHtml = visibleTypes.map(t => {
+      const subBlocks = t.subtypes.map(sub => {
+        const subTricks = Object.entries(TAX.tricks).filter(([tid, tr]) => {
+          if (tr.type !== t.id || tr.subtype !== sub.id) return false;
+          if (onlyUnunderstood && understoodMap[tid]) return false;
+          return true;
+        });
+        if (subTricks.length === 0) return "";
+        const cards = subTricks.map(([tid, tr]) => {
+          const count = pool.filter(q => q.tricks.includes(tid)).length;
+          const isUnderstood = Boolean(understoodMap[tid]);
+          const hasVideo = Boolean(t.isMidtermCore);
           return `
-            <div class="subtype-block">
-              <h3>תת-סוג: ${sub.name}</h3>
-              <div class="tricks-grid">${cards}</div>
+            <div class="trick-card ${isUnderstood ? "is-understood" : ""}" data-trick-card="${tid}">
+              <div class="trick-card-head">
+                <h4>${tr.name}</h4>
+                <span class="count-pill">${count} שאלות</span>
+              </div>
+              <div class="trick-detail"><strong>מתי מזהים?</strong> ${formatRichText(tr.when)}</div>
+              <div class="trick-detail"><strong>איך הטריק עובד?</strong> ${formatRichText(tr.how)}</div>
+              <div class="trick-pitfall">⚠️ <strong>מלכודת נפוצה:</strong> ${formatRichText(tr.pitfall)}</div>
+              <div class="trick-card-actions">
+                ${hasVideo ? `<button type="button" class="btn btn-video" data-watch-trick="${tid}">🎬 סרטון הסבר</button>` : ""}
+                <button type="button" class="btn btn-soft" data-jump-trick="${tid}">📋 הצג ${count} שאלות</button>
+                <button type="button" class="btn btn-outline" data-gen-trick="${tid}">${GEN.hasTemplate(tid) ? "⚡ צור שאלה חדשה" : "🤖 פרומפט AI לטריק"}</button>
+              </div>
+              <div class="trick-understood-row">
+                <label class="trick-understood-label">
+                  <input type="checkbox" data-understood-trick="${tid}" ${isUnderstood ? "checked" : ""} />
+                  <span>✓ הבנתי את הטריק</span>
+                </label>
+              </div>
             </div>
           `;
         }).join("");
-
         return `
-          <div class="type-section">
-            <div class="type-section-header" style="background:${t.bg};">
-              <h2 style="color:${t.color};">${t.name}</h2>
-              <span class="count-pill">${pool.filter(q => q.type === t.id).length} שאלות בסוג זה</span>
-            </div>
-            ${subBlocks}
+          <div class="subtype-block">
+            <h3>תת-סוג: ${sub.name}</h3>
+            <div class="tricks-grid">${cards}</div>
           </div>
         `;
-      }).join("");
+      }).filter(Boolean).join("");
+
+      if (!subBlocks) return "";
+      return `
+        <div class="type-section">
+          <div class="type-section-header" style="background:${t.bg};">
+            <h2 style="color:${t.color};">${t.name}</h2>
+            <span class="count-pill">${pool.filter(q => q.type === t.id).length} שאלות בסוג זה</span>
+          </div>
+          ${subBlocks}
+        </div>
+      `;
+    }).filter(Boolean).join("");
+
+    if (!sectionsHtml && onlyUnunderstood) {
+      els.tricksMapContainer.innerHTML = `
+        <div class="gen-card empty-state" style="padding:36px; text-align:center;">
+          🎉 <strong>כל הכבוד!</strong> סימנת את כל ${totalTricks} הטריקים כהובנו!
+        </div>
+      `;
+    } else {
+      els.tricksMapContainer.innerHTML = sectionsHtml;
+    }
 
     renderMath(els.tricksMapContainer);
+  }
+
+  function setTrickUnderstood(tid, checked) {
+    if (!state.understoodTricks) state.understoodTricks = {};
+    if (checked) state.understoodTricks[tid] = true;
+    else delete state.understoodTricks[tid];
+    saveState();
+    renderTricksMap();
+    if (currentVideoTrickId === tid && els.videoModalUnderstoodCb) {
+      els.videoModalUnderstoodCb.checked = Boolean(checked);
+    }
+  }
+
+  function openTrickVideoModal(tid) {
+    const tr = getTrickObj(tid);
+    currentVideoTrickId = tid;
+    els.videoModalTitle.innerHTML = tr.name;
+    renderMath(els.videoModalTitle);
+    els.videoModalError.classList.add("hidden");
+    els.trickVideoPlayer.classList.remove("hidden");
+    els.trickVideoPlayer.src = `${TRICK_VIDEO_BASE}/${tid}.mp4`;
+    els.trickVideoPlayer.playbackRate = 1;
+    document.querySelectorAll(".speed-btn").forEach(b => b.classList.toggle("active", b.dataset.speed === "1"));
+    els.videoModalUnderstoodCb.checked = Boolean((state.understoodTricks || {})[tid]);
+    els.trickVideoModal.classList.remove("hidden");
+    els.trickVideoPlayer.play().catch(() => {});
+  }
+
+  function closeTrickVideoModal() {
+    els.trickVideoPlayer.pause();
+    els.trickVideoPlayer.removeAttribute("src");
+    els.trickVideoPlayer.load();
+    els.trickVideoModal.classList.add("hidden");
+    currentVideoTrickId = null;
   }
 
   // Render Generator Trick Checklist
@@ -675,8 +762,13 @@
     }
   });
 
-  // Tricks Map delegated clicks
+  // Tricks Map delegated clicks & checkboxes
   els.tricksMapContainer.addEventListener("click", e => {
+    const watchBtn = e.target.closest("[data-watch-trick]");
+    if (watchBtn) {
+      openTrickVideoModal(watchBtn.dataset.watchTrick);
+      return;
+    }
     const jumpBtn = e.target.closest("[data-jump-trick]");
     if (jumpBtn) {
       els.searchInput.value = "";
@@ -700,6 +792,52 @@
       switchTab("generatorTab");
       renderGeneratedCards([GEN.generateByTricks([tid])], false);
       window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  });
+
+  els.tricksMapContainer.addEventListener("change", e => {
+    const cb = e.target.closest("[data-understood-trick]");
+    if (cb) {
+      setTrickUnderstood(cb.dataset.understoodTrick, cb.checked);
+    }
+  });
+
+  if (els.toggleUnunderstoodOnly) {
+    els.toggleUnunderstoodOnly.addEventListener("change", () => renderTricksMap());
+  }
+
+  if (els.closeVideoModalBtn) {
+    els.closeVideoModalBtn.addEventListener("click", closeTrickVideoModal);
+  }
+  if (els.trickVideoModal) {
+    els.trickVideoModal.addEventListener("click", e => {
+      if (e.target === els.trickVideoModal) closeTrickVideoModal();
+    });
+  }
+  if (els.trickVideoPlayer) {
+    els.trickVideoPlayer.addEventListener("error", () => {
+      if (currentVideoTrickId) {
+        els.videoModalError.classList.remove("hidden");
+      }
+    });
+  }
+  if (els.videoModalUnderstoodCb) {
+    els.videoModalUnderstoodCb.addEventListener("change", () => {
+      if (currentVideoTrickId) {
+        setTrickUnderstood(currentVideoTrickId, els.videoModalUnderstoodCb.checked);
+      }
+    });
+  }
+  document.querySelectorAll(".speed-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const rate = Number(btn.dataset.speed) || 1;
+      els.trickVideoPlayer.playbackRate = rate;
+      document.querySelectorAll(".speed-btn").forEach(b => b.classList.toggle("active", b === btn));
+    });
+  });
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && els.trickVideoModal && !els.trickVideoModal.classList.contains("hidden")) {
+      closeTrickVideoModal();
     }
   });
 
@@ -906,10 +1044,11 @@
       if (!sb) return;
       await sb.auth.signOut();
       currentUser = null;
-      state = { solved: {}, review: {}, theme: state.theme || "light", updatedAt: null };
+      state = { solved: {}, review: {}, understoodTricks: {}, theme: state.theme || "light", updatedAt: null };
       try { localStorage.removeItem(STORAGE_KEY); } catch {}
       updateStats();
       renderTable();
+      renderTricksMap();
       updateAuthButton();
       closeAuthModal();
       showToast("התנתקת מהחשבון");
