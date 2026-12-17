@@ -38,6 +38,15 @@
 
 * { box-sizing: border-box; }
 
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
 body {
   margin: 0;
   font-family: "Heebo", "Segoe UI", system-ui, -apple-system, sans-serif;
@@ -698,4 +707,145 @@ tbody tr.row-solved { background: rgba(16, 185, 129, 0.04); }
   flex-direction: column;
   gap: 12px;
   font-size: 0.92rem;
+}
+
+/* Mobile Responsive Layout */
+@media (max-width: 720px) {
+  .container {
+    padding: 0 12px 48px;
+  }
+  header {
+    position: static;
+  }
+  .header-inner {
+    padding: 12px;
+    gap: 10px;
+  }
+  .brand h1 {
+    font-size: 1.06rem;
+  }
+  .brand p {
+    font-size: 0.78rem;
+  }
+  .header-controls {
+    width: 100%;
+    gap: 6px;
+  }
+  .toggle-pill,
+  .header-controls .btn {
+    font-size: 0.78rem;
+    padding: 6px 10px;
+  }
+
+  .progress-strip {
+    margin: 12px 0;
+    padding: 12px;
+    gap: 10px;
+  }
+  .progress-stats {
+    gap: 8px 14px;
+    font-size: 0.82rem;
+    width: 100%;
+  }
+  .progress-bar-wrap {
+    max-width: 100%;
+    min-width: 0;
+    flex-basis: 100%;
+  }
+  #randomPracticeBtn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .tabs {
+    gap: 4px;
+    margin-bottom: 12px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .tab-btn {
+    font-size: 0.84rem;
+    padding: 8px 10px;
+  }
+
+  .filters-card {
+    grid-template-columns: 1fr;
+    padding: 12px;
+    gap: 8px;
+  }
+
+  /* Convert wide table into mobile cards */
+  .table-wrap {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    overflow: visible;
+  }
+  table, thead, tbody, tr, td {
+    display: block;
+    width: 100%;
+  }
+  thead {
+    display: none;
+  }
+  tbody tr {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px;
+    margin-bottom: 10px;
+    box-shadow: var(--shadow);
+  }
+  tbody td {
+    border-bottom: none;
+    padding: 4px 0;
+  }
+  tbody td:last-child {
+    padding-top: 8px;
+  }
+  tbody td:last-child .btn {
+    width: 100%;
+    justify-content: center;
+  }
+  .source-cell {
+    white-space: normal;
+    font-size: 0.9rem;
+  }
+
+  .tricks-grid {
+    grid-template-columns: 1fr;
+  }
+  .gen-actions-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .gen-actions-bar .btn {
+    width: 100%;
+    justify-content: center;
+  }
+  .gen-card {
+    padding: 14px;
+  }
+
+  .modal-backdrop {
+    padding: 8px;
+  }
+  .modal-dialog {
+    max-height: 94vh;
+  }
+  .modal-header,
+  .modal-body,
+  .modal-footer {
+    padding: 12px 14px;
+  }
+  .modal-footer {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .modal-footer > div {
+    justify-content: space-between;
+  }
+  .modal-footer .btn {
+    flex: 1;
+    justify-content: center;
+  }
 }
