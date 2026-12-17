@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>הכנה למבחן אמצע — אלגברה ליניארית</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <h1>📐 הכנה למבחן אמצע — אלגברה ליניארית</h1>
+        <p>מאגר השאלות המלא מאורגן לפי סוגים, תתי-סוגים וטריקי פתרון + מחולל שאלות חדשות</p>
+      </div>
+      <div class="header-controls">
+        <label class="toggle-pill" title="מסתיר שאלות מחומר סוף הקורס (העתקות ליניאריות, ע&quot;ע ולכסינות)">
+          <input type="checkbox" id="toggleMidtermOnly" checked />
+          <span>חומר אמצע בלבד</span>
+        </label>
+        <label class="toggle-pill" id="blindModePill" title="מסתיר את עמודת הטריקים כדי שתתרגל זיהוי טריק לבד">
+          <input type="checkbox" id="toggleBlindMode" />
+          <span>🙈 מצב בחינה עיוורת</span>
+        </label>
+        <button class="btn btn-outline" id="themeToggleBtn" type="button">🌙 מצב כהה</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Progress Strip -->
+    <section class="progress-strip" aria-label="מעקב התקדמות">
+      <div class="progress-stats">
+        <div class="stat-item">סה״כ שאלות פעילות: <strong id="statTotal">0</strong></div>
+        <div class="stat-item solved">נפתרו ✓: <strong id="statSolved">0</strong></div>
+        <div class="stat-item review">לחזרה ★: <strong id="statReview">0</strong></div>
+      </div>
+      <div class="progress-bar-wrap" title="אחוז השאלות שנפתרו">
+        <div class="progress-bar-fill" id="progressBarFill"></div>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-soft" id="randomPracticeBtn" type="button">🎲 שלוף שאלה אקראית לתרגול</button>
+      </div>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="tableTab" role="tab">📋 טבלת שאלות וטריקים</button>
+      <button class="tab-btn" data-tab="tricksTab" role="tab">🧠 מפת סוגים, תתי-סוגים וטריקים</button>
+      <button class="tab-btn" data-tab="generatorTab" role="tab">⚡ מחולל שאלות חדשות לפי טריקים</button>
+    </nav>
+
+    <!-- TAB 1: Questions & Tricks Table -->
+    <section id="tableTab" class="tab-panel active">
+      <div class="filters-card">
+        <div class="filter-group">
+          <label for="searchInput">חיפוש חופשי</label>
+          <input type="search" id="searchInput" placeholder="חפש מילה, מספר שאלה, טריק..." />
+        </div>
+        <div class="filter-group">
+          <label for="typeFilter">סוג שאלה</label>
+          <select id="typeFilter">
+            <option value="">כל הסוגים</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label for="subtypeFilter">תת-סוג</label>
+          <select id="subtypeFilter">
+            <option value="">כל תתי-הסוגים</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label for="trickFilter">טריק פתרון</label>
+          <select id="trickFilter">
+            <option value="">כל הטריקים</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label for="sourceFilter">קובץ מקור</label>
+          <select id="sourceFilter">
+            <option value="">כל הקבצים</option>
+            <option value="ch1">פרק 1 — מספרים מרוכבים</option>
+            <option value="ch2">פרק 2 — מטריצות</option>
+            <option value="ch3">פרק 3 — מערכות משוואות</option>
+            <option value="ch4">פרק 4 — מרחבים וקטוריים</option>
+            <option value="ch5">פרק 5 — פרישה, תלות ומרחב שורה</option>
+            <option value="midterm">אוסף מבחני אמצע (28 שאלות)</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label for="statusFilter">סטטוס תרגול</label>
+          <select id="statusFilter">
+            <option value="">הכל</option>
+            <option value="unsolved">טרם נפתר</option>
+            <option value="solved">נפתר ✓</option>
+            <option value="review">מסומן לחזרה ★</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="active-filter-bar">
+        <span id="filteredCountText">מציג 0 שאלות</span>
+        <button class="btn btn-outline" id="resetFiltersBtn" type="button">↺ אפס סינונים</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:76px;">סטטוס</th>
+              <th style="width:140px;">מקור</th>
+              <th style="width:185px;">סוג ותת-סוג</th>
+              <th>תקציר השאלה</th>
+              <th style="width:260px;">טריקים לפתרון</th>
+              <th style="width:135px;">פתיחה</th>
+            </tr>
+          </thead>
+          <tbody id="questionsTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 2: Tricks & Subtypes Map -->
+    <section id="tricksTab" class="tab-panel">
+      <div id="tricksMapContainer"></div>
+    </section>
+
+    <!-- TAB 3: New Question Generator -->
+    <section id="generatorTab" class="tab-panel">
+      <div class="gen-layout">
+        <aside class="gen-sidebar">
+          <h2>בחר טריקים למחולל</h2>
+          <p style="font-size:0.83rem; color:var(--text-muted); margin-top:0;">
+            סמן טריק אחד או יותר (או השאר ריק כדי להגריל מכל הטריקים).
+          </p>
+          <div style="display:flex; gap:6px; margin-bottom:12px;">
+            <button class="btn btn-outline" id="genClearTricksBtn" type="button" style="flex:1;">נקה בחירה</button>
+            <button class="btn btn-soft" id="genRandomTricksBtn" type="button" style="flex:1;">בחר 3 אקראיים</button>
+          </div>
+          <div id="genTricksChecklist"></div>
+        </aside>
+
+        <div class="gen-main">
+          <div class="gen-actions-bar">
+            <button class="btn btn-primary" id="genWithoutAnsBtn" type="button">⚡ צור שאלה חדשה (בלי תשובה)</button>
+            <button class="btn btn-outline" id="genWithAnsBtn" type="button">👁️ צור שאלה חדשה (עם תשובה)</button>
+            <button class="btn btn-soft" id="genMiniExamBtn" type="button">📝 צור מיני-מבחן (3 שאלות מטריקים שונים)</button>
+            <button class="btn btn-warn" id="copyAiPromptBtn" type="button">🤖 העתק פרומפט ל-AI (הוכח/הפרך)</button>
+          </div>
+          <div id="generatedOutput">
+            <div class="gen-card empty-state">
+              לחץ על <strong>"צור שאלה חדשה"</strong> או <strong>"צור מיני-מבחן"</strong> כדי לייצר שאלות אלגברה חדשות עם מספרים ופרמטרים חדשים ופתרון מלא מחושב אוטומטית.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Question Practice/Study Modal -->
+  <div id="questionModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <div id="modalMeta" style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:6px;"></div>
+          <h2 id="modalTitle" style="margin:0; font-size:1.1rem;"></h2>
+        </div>
+        <button class="icon-btn" id="closeModalBtn" type="button" title="סגור (Esc)">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="modalTricksRow" style="margin-bottom:14px;"></div>
+        <div id="modalQuestion" class="gen-question-body"></div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:16px;">
+          <button class="btn btn-warn" id="modalHintToggle" type="button">💡 הצג רמז (הטריק)</button>
+          <button class="btn btn-primary" id="modalSolutionToggle" type="button">✅ הצג פתרון מלא</button>
+        </div>
+
+        <div id="modalHintBox" class="reveal-box hint-box hidden"></div>
+        <div id="modalSolutionBox" class="reveal-box solution-box hidden"></div>
+      </div>
+      <div class="modal-footer">
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-outline" id="modalSolveBtn" type="button">✓ סמן כנפתר</button>
+          <button class="btn btn-outline" id="modalReviewBtn" type="button">★ סמן לחזרה</button>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-outline" id="modalPrevBtn" type="button">→ הקודמת</button>
+          <button class="btn btn-outline" id="modalNextBtn" type="button">הבאה ←</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <!-- Data & App Scripts -->
+  <script src="data/tricks.js"></script>
+  <script src="data/questions-ch1-2.js"></script>
+  <script src="data/questions-ch3-4.js"></script>
+  <script src="data/questions-ch5-midterm.js"></script>
+  <script src="generator.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+poc-video/
+node_modules/
+.env
+*.pdf
+.DS_Store
+Thumbs.db
