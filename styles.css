@@ -222,6 +222,7 @@ header {
   display: flex;
   flex-direction: column;
   gap: 4px;
+  min-width: 0;
 }
 .filter-group label {
   font-size: 0.78rem;
@@ -230,6 +231,9 @@ header {
 }
 .filter-group input,
 .filter-group select {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   padding: 8px 10px;
   border-radius: 8px;
   border: 1px solid var(--border);
@@ -752,6 +756,9 @@ tbody tr.row-solved { background: rgba(16, 185, 129, 0.04); }
     min-width: 0;
     flex-basis: 100%;
   }
+  .progress-strip > div:last-child {
+    width: 100%;
+  }
   #randomPracticeBtn {
     width: 100%;
     justify-content: center;
@@ -768,7 +775,7 @@ tbody tr.row-solved { background: rgba(16, 185, 129, 0.04); }
   }
 
   .filters-card {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     padding: 12px;
     gap: 8px;
   }
