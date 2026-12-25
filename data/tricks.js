@@ -486,7 +486,7 @@ Object.assign(window.ALGEBRA_TAXONOMY.tricks, {
     "name": "פירוק לחלק סימטרי ואנטי־סימטרי",
     "type": "matrices",
     "subtype": "m_trace_sym",
-    "hasVideo": false,
+    "hasVideo": true,
     "when": "רוצים לכתוב מטריצה ממשית כסכום עם תנאי שחלוף.",
     "how": "מחברים ומחסרים את $A$ ואת $A^T$. מקבלים $S=(A+A^T)/2$ ו־$K=(A-A^T)/2$.",
     "pitfall": "חייבים לחלק בשתיים. להוכחת יחידות בדקו מה יכול להיות גם סימטרי וגם אנטי־סימטרי."
