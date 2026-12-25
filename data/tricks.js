@@ -477,7 +477,7 @@ Object.assign(window.ALGEBRA_TAXONOMY.tricks, {
     "name": "העברת גורם דרך חזקות",
     "type": "matrices",
     "subtype": "m_polynomial",
-    "hasVideo": false,
+    "hasVideo": true,
     "when": "נתון $AB=BA$ ונדרש קשר עם חזקה או עם פולינום.",
     "how": "באינדוקציה מעבירים את $B$ דרך כל עותק של $A$. מליניאריות מתקבל $p(A)B=Bp(A)$.",
     "pitfall": "שתי מטריצות שמתחלפות עם אותה מטריצה אינן בהכרח מתחלפות זו עם זו."
