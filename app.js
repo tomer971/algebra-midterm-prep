@@ -443,7 +443,7 @@
         const cards = subTricks.map(([tid, tr]) => {
           const count = pool.filter(q => q.tricks.includes(tid)).length;
           const isUnderstood = Boolean(understoodMap[tid]);
-          const hasVideo = Boolean(t.isMidtermCore);
+          const hasVideo = t.isMidtermCore && tr.hasVideo !== false;
           return `
             <div class="trick-card ${isUnderstood ? "is-understood" : ""}" data-trick-card="${tid}">
               <div class="trick-card-head">
@@ -790,7 +790,12 @@
         cb.checked = cb.value === tid;
       });
       switchTab("generatorTab");
-      renderGeneratedCards([GEN.generateByTricks([tid])], false);
+      if (GEN.hasTemplate(tid)) {
+        renderGeneratedCards([GEN.generateByTricks([tid])], false);
+      } else {
+        els.generatedOutput.innerHTML = '<div class="gen-card"><strong>הנחיה לתרגול הטריק הנבחר</strong><p class="gen-question-body"></p></div>';
+        els.generatedOutput.querySelector("p").textContent = GEN.buildAiPrompt([tid]);
+      }
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
   });
@@ -935,6 +940,9 @@
   // Init
   applyTheme();
   populateFilters();
+  if (new URLSearchParams(location.search).get("source") === "extra") {
+    els.sourceFilter.value = "extra";
+  }
   updateStats();
   renderTable();
   renderTricksMap();
