@@ -423,7 +423,7 @@ Object.assign(window.ALGEBRA_TAXONOMY.tricks, {
     "name": "ביטול חזקות מובילות",
     "type": "complex_poly",
     "subtype": "c_polynomials",
-    "hasVideo": false,
+    "hasVideo": true,
     "when": "מחפשים מעלה של סכום או ערכי פרמטר שבהם המעלה יורדת.",
     "how": "מחברים את המקדמים של החזקה הגבוהה ובודקים מתי הסכום מתאפס. ממשיכים לחזקה הבאה עם התנאים שכבר התקבלו.",
     "pitfall": "אי אפשר להסיק שהמעלה ירדה בדיוק באחת בלי לבדוק את המקדם הבא."
