@@ -513,7 +513,7 @@ Object.assign(window.ALGEBRA_TAXONOMY.tricks, {
     "name": "הפרש בין נקודות בהזזה של תת־מרחב",
     "type": "vector_spaces",
     "subtype": "v_special_ops",
-    "hasVideo": false,
+    "hasVideo": true,
     "when": "הקבוצה היא מהצורה $v+W$ או מתוארת באמצעות מערכת עם אגף ימין קבוע.",
     "how": "מחסרים שני איברים כדי לחזור ל־$W$. אם שתי הזזות של אותו מרחב נפגשות, ההפרש בין וקטורי ההזזה שייך ל־$W$.",
     "pitfall": "ההזזה עצמה היא תת־מרחב רק אם היא מכילה את האפס."
