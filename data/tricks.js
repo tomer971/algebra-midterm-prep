@@ -495,7 +495,7 @@ Object.assign(window.ALGEBRA_TAXONOMY.tricks, {
     "name": "חזקות של סכום עם מטריצה שריבועה אפס",
     "type": "matrices",
     "subtype": "m_polynomial",
-    "hasVideo": false,
+    "hasVideo": true,
     "when": "מטריצה משולשת נראית כמו $cI+N$ ומתקיים $N^2=0$.",
     "how": "בפיתוח הבינום נשארים לכל היותר שני איברים, כי כל איבר עם לפחות שני גורמי $N$ מתאפס. אפשר גם להוכיח באינדוקציה.",
     "pitfall": "פיתוח בינום רגיל למטריצות דורש שהמחוברים יתחלפו."
