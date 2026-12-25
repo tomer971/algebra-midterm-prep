@@ -432,7 +432,7 @@ Object.assign(window.ALGEBRA_TAXONOMY.tricks, {
     "name": "חזקות וצמוד באותה משוואה",
     "type": "complex_poly",
     "subtype": "c_equations",
-    "hasVideo": false,
+    "hasVideo": true,
     "when": "מופיעים יחד $z^m$ וחזקה של $\\bar z$.",
     "how": "בודקים את האפס בנפרד. כותבים $z=r e^{i\\theta}$ ואת הצמוד כ־$r e^{-i\\theta}$. משווים מודולים וזוויות עד כדי כפולות של $2\\pi$.",
     "pitfall": "משוואה עם צמוד אינה בהכרח משוואה פולינומית במשתנה אחד. דרגת החזקה לבדה לא קובעת את מספר הפתרונות."
