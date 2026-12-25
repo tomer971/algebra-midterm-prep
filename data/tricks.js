@@ -504,7 +504,7 @@ Object.assign(window.ALGEBRA_TAXONOMY.tricks, {
     "name": "קריאת מכפלת אפס לפי עמודות",
     "type": "linear_systems",
     "subtype": "s_theory_rank",
-    "hasVideo": false,
+    "hasVideo": true,
     "when": "נתון $AB=0$ או שמבקשים לקשר שתי מערכות הומוגניות.",
     "how": "כל עמודה $b_j$ של $B$ מקיימת $Ab_j=0$. בכיוון ההפוך אפשר להרכיב מטריצה מעמודות שהן פתרונות.",
     "pitfall": "המסקנה $B=0$ דורשת שלמערכת $Ax=0$ יהיה פתרון יחיד."
