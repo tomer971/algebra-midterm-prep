@@ -468,7 +468,7 @@ Object.assign(window.ALGEBRA_TAXONOMY.tricks, {
     "name": "הצבת מטריצה בפולינום והורדת חזקות",
     "type": "matrices",
     "subtype": "m_polynomial",
-    "hasVideo": false,
+    "hasVideo": true,
     "when": "נתונה זהות בין חזקות של מטריצה ריבועית או מתבקשים לחשב $p(A)$.",
     "how": "מחליפים את האיבר הקבוע $c$ ב־$cI$. אם $p(A)=0$, מחלקים את הפולינום המבוקש ב־$p$ ומציבים רק בשארית.",
     "pitfall": "המטריצה אינה מספר. חיסור של קבוע פירושו חיסור מהאלכסון בלבד."
