@@ -441,7 +441,7 @@ Object.assign(window.ALGEBRA_TAXONOMY.tricks, {
     "name": "סכום ומכפלה של כל השורשים",
     "type": "complex_poly",
     "subtype": "c_polar_roots",
-    "hasVideo": false,
+    "hasVideo": true,
     "when": "מופיעים כל השורשים מסדר $n$ של מספר שונה מאפס.",
     "how": "מפעילים את וייטה על $x^n-w$. אם $n>1$ סכומם אפס ומכפלתם $(-1)^{n+1}w$. בהשוואה בין קבוצות בודקים אילו שורשים משותפים.",
     "pitfall": "סכום על איחוד סופר כל איבר משותף פעם אחת."
