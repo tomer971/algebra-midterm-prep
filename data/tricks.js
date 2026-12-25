@@ -396,7 +396,7 @@ Object.assign(window.ALGEBRA_TAXONOMY.tricks, {
     "name": "קריאת מקדמים בעזרת הצבות",
     "type": "complex_poly",
     "subtype": "c_polynomials",
-    "hasVideo": false,
+    "hasVideo": true,
     "when": "מופיעים סכום מקדמים, מקדם חופשי או הפרדה לזוגיים ולאי־זוגיים.",
     "how": "הציבו $0,1,-1$. סכום המקדמים הזוגיים הוא $(p(1)+p(-1))/2$ וסכום האי־זוגיים הוא $(p(1)-p(-1))/2$.",
     "pitfall": "המקדם החופשי שייך לחזקות הזוגיות."
