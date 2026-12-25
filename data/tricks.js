@@ -405,7 +405,7 @@ Object.assign(window.ALGEBRA_TAXONOMY.tricks, {
     "name": "חלוקה עם שארית והצבה בשורשי המחלק",
     "type": "complex_poly",
     "subtype": "c_polynomials",
-    "hasVideo": false,
+    "hasVideo": true,
     "when": "מחפשים שארית, גורם או תנאי להתחלקות.",
     "how": "כותבים $p=dq+r$ עם $r=0$ או $\\deg r<\\deg d$. בכל שורש של $d$ מתקיים $p(a)=r(a)$. אם המחלק ליניארי השארית קבועה.",
     "pitfall": "שורש כפול של המחלק אינו שתי נקודות שונות. כדי לקבל תנאי נוסף אפשר לגזור את הזהות."
