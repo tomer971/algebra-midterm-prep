@@ -387,7 +387,7 @@ Object.assign(window.ALGEBRA_TAXONOMY.tricks, {
     "name": "פולינום עזר ומספר השורשים",
     "type": "complex_poly",
     "subtype": "c_polynomials",
-    "hasVideo": false,
+    "hasVideo": true,
     "when": "נתונים ערכים משותפים לשני פולינומים או קשר בין הצבות שונות.",
     "how": "בונים את ההפרש המתאים. אם מעלתו לכל היותר $n$ ויש לו יותר מ־$n$ שורשים שונים, הוא פולינום האפס.",
     "pitfall": "שורש מרוכב גורר שורש צמוד רק כשכל המקדמים ממשיים."

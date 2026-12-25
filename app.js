@@ -518,7 +518,9 @@
     renderMath(els.videoModalTitle);
     els.videoModalError.classList.add("hidden");
     els.trickVideoPlayer.classList.remove("hidden");
-    els.trickVideoPlayer.src = `${TRICK_VIDEO_BASE}/${tid}.mp4`;
+    els.trickVideoPlayer.src = tr.hasVideo === true
+      ? `videos/${tid}.mp4`
+      : `${TRICK_VIDEO_BASE}/${tid}.mp4`;
     els.trickVideoPlayer.playbackRate = 1;
     document.querySelectorAll(".speed-btn").forEach(b => b.classList.toggle("active", b.dataset.speed === "1"));
     els.videoModalUnderstoodCb.checked = Boolean((state.understoodTricks || {})[tid]);
