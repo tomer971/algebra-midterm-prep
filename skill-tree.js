@@ -7,7 +7,7 @@ window.createSkillTree = function (
   const mathCss = document.querySelector('link[href*="katex.min.css"]');
   if (mathCss) root.append(mathCss.cloneNode());
   const template = document.createElement("template");
-  template.innerHTML = `<link rel="stylesheet" href="skill-tree.css?v=1">
+  template.innerHTML = `<link rel="stylesheet" href="skill-tree.css?v=2">
 <header>
  <div class="brand"><div id="logo"></div><div><h1>מפת הטריקים</h1><span>אלגברה 1מ׳ <i>·</i> <span id="scope">בוחן אמצע</span></span></div></div>
  <div class="controls"><div class="searchbox"><span data-icon="search"></span><input id="search" type="search" autocomplete="off" placeholder="חיפוש טריק…" aria-label="חיפוש טריק בכל הנושאים"><div id="results" hidden></div></div>

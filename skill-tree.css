@@ -632,8 +632,16 @@ dialog::backdrop {
   font-size: 1.075em;
   direction: ltr;
   unicode-bidi: isolate;
-  white-space: nowrap;
+  position: relative;
   color: #162f46;
+}
+/* Let KaTeX wrap at operators while keeping each formula in LTR reading order. */
+:not(.katex-display) > .katex {
+  display: inline-block;
+  max-width: calc(100% - 0.6em);
+  white-space: normal;
+  text-align: left;
+  vertical-align: middle;
 }
 .katex-display {
   overflow-x: auto;
