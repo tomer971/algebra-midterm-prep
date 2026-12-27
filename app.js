@@ -532,7 +532,7 @@
         ? `<span class="blind-mask">מוסתר (בחינה עיוורת)</span>`
         : `<div class="tricks-list">${q.tricks.map(tid => {
             const tr = getTrickObj(tid);
-            return `<button type="button" class="trick-chip" data-filter-trick="${tid}" title="סנן לפי טריק זה">${tr.name}</button>`;
+            return `<button type="button" class="trick-chip" data-open-trick="${tid}" aria-haspopup="dialog" title="פתיחת הסבר על הטריק">${tr.name}</button>`;
           }).join("")}</div>`;
 
       return `
@@ -599,17 +599,20 @@
     document.querySelectorAll(".speed-btn").forEach(b => b.classList.toggle("active", b.dataset.speed === "1"));
     els.videoModalUnderstoodCb.checked = Boolean((state.understoodTricks || {})[tid]);
     els.trickVideoModal.classList.remove("hidden");
+    els.closeVideoModalBtn.focus({ preventScroll: true });
     els.trickVideoPlayer.play().catch(() => {});
     navigate();
   }
 
   function closeTrickVideoModal() {
+    // The player is one history step above the trick, even in the expanded map.
+    // Let popstate restore the original dialog and scroll before removing the player.
+    if (!restoring) return navigate("back");
     els.trickVideoPlayer.pause();
     els.trickVideoPlayer.removeAttribute("src");
     els.trickVideoPlayer.load();
     els.trickVideoModal.classList.add("hidden");
     currentVideoTrickId = null;
-    navigate("close");
   }
 
   // Render Generator Trick Checklist
@@ -869,7 +872,8 @@
     cancelAnimationFrame(scrollFrame);
     restoring = true;
     try {
-      if (currentVideoTrickId) closeTrickVideoModal();
+      const fromVideo = currentVideoTrickId;
+      if (fromVideo) closeTrickVideoModal();
       closeModal();
       closeAuthModal();
       switchTab(view.tab);
@@ -885,6 +889,9 @@
         renderTable();
       }
       tree.restore(view.map);
+      if (fromVideo && view.map.skill === fromVideo) {
+        tree.root.querySelector("#watch")?.focus({ preventScroll: true });
+      }
       if (view.question) {
         // Marking a question solved can remove it from the "unsolved" table.
         const list = filteredQuestions.some(q => q.id === view.question)
@@ -981,12 +988,9 @@
       openModal(Number(openBtn.dataset.openIdx), openBtn.dataset.withAns === "1");
       return;
     }
-    const trickBtn = e.target.closest("[data-filter-trick]");
+    const trickBtn = e.target.closest("[data-open-trick]");
     if (trickBtn) {
-      els.trickFilter.value = trickBtn.dataset.filterTrick;
-      renderTable();
-      navigate("replace");
-      showToast(`מסונן לפי טריק: ${getTrickObj(trickBtn.dataset.filterTrick).plainName || getTrickObj(trickBtn.dataset.filterTrick).name}`);
+      tree.openSkill(trickBtn.dataset.openTrick);
       return;
     }
     const solveBtn = e.target.closest("[data-toggle-solve]");

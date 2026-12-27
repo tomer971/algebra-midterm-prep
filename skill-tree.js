@@ -9,12 +9,12 @@ window.createSkillTree = function (
   const template = document.createElement("template");
   template.innerHTML = `<link rel="stylesheet" href="skill-tree.css?v=study1">
 <link rel="stylesheet" href="reading.css?v=2">
-<header>
+<header part="map">
  <div class="brand"><div id="logo"></div><div><h1>מפת הטריקים</h1><span>אלגברה 1מ׳ <i>·</i> <span id="scope">בוחן אמצע</span></span></div></div>
  <div class="controls"><div class="searchbox"><span data-icon="search"></span><input id="search" type="search" autocomplete="off" placeholder="חיפוש טריק…" aria-label="חיפוש טריק בכל הנושאים"><div id="results" hidden></div></div>
  <button id="filter" aria-pressed="false"><span class="toggle"></span>רק טריקים שטרם הבנתי</button></div>
 </header>
-<div class="canvas">
+<div class="canvas" part="map">
  <aside>
   <section class="summary"><div class="gauge"><div id="amount"></div></div><div><strong>ההתקדמות שלי</strong><div id="total"></div></div></section>
   <div class="linehead">נושאי הבוחן</div>
@@ -573,9 +573,10 @@ window.createSkillTree = function (
   const dialog = $("#detail"),
     body = $("#content");
   function openSkill(id) {
+    if (!ids.includes(id)) return;
     leaving = false;
     current = id;
-    pick(id);
+    if (host.offsetWidth) pick(id);
     detailPane();
     if (!dialog.open) dialog.showModal();
     $("#close").focus({ preventScroll: true });
@@ -594,13 +595,14 @@ window.createSkillTree = function (
     let id = current,
       tr = skills[id],
       known = done.has(id),
-      branch = topic.subs.find((s) => s.ids.includes(id)),
+      skillTopic = topics.find((t) => t.ids.includes(id)),
+      branch = skillTopic.subs.find((s) => s.ids.includes(id)),
       len = qs(id).length;
     const section = (k, h, s, extra = "") =>
       '<section class="part ' + extra + '"><h3>' + icon(k) + h + "</h3><div>" + rich(s) + "</div></section>";
     showPane(
       '<div class="pop-top"><div class="crumb">' +
-        topic.name +
+        skillTopic.name +
         "  ·  " +
         branch.name +
         '</div><h2 id="detailname">' +
@@ -792,6 +794,7 @@ window.createSkillTree = function (
   return {
     root,
     refresh,
+    openSkill,
     screen() {
       return {
         topic: topic.id, filtered, wide: host.classList.contains("wide"),
@@ -805,7 +808,7 @@ window.createSkillTree = function (
       if (!topic.ids.includes(chosen)) chosen = "";
       if (view.wide !== host.classList.contains("wide")) setWide(view.wide);
       setFilter(view.filtered);
-      if (view.skill && topic.ids.includes(view.skill)) {
+      if (view.skill && ids.includes(view.skill)) {
         openSkill(view.skill);
         if (view.practice !== null) questionPane(view.practice);
       }

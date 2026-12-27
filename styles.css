@@ -218,6 +218,14 @@ header {
 .tab-panel.active {
   display: block;
 }
+/* Keep the shared native dialog available over the bank without showing the map. */
+#tricksTab:not(.active),
+#tricksTab:not(.active) #tricksMapContainer {
+  display: contents;
+}
+#tricksTab:not(.active) #tricksMapContainer::part(map) {
+  display: none;
+}
 .section-bar {
   background: var(--navy);
   color: white;
