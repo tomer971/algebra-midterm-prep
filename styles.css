@@ -620,6 +620,17 @@ tbody tr.row-solved {
 .video-modal-dialog {
   max-width: 960px;
 }
+#closeVideoModalBtn {
+  flex: none;
+  min-height: 44px;
+  min-width: 44px;
+  color: var(--primary);
+}
+@media (max-width: 480px) {
+  #closeVideoModalBtn span {
+    display: none;
+  }
+}
 .video-modal-body {
   padding: 16px 20px;
 }
