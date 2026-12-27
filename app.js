@@ -13,6 +13,10 @@
   let currentUser = null;
   let authMode = "login";
   let syncTimer = null;
+  let progressReady = false;
+  let syncQueue = Promise.resolve();
+  let loadVersion = 0;
+  let generalRevision = 0;
   let state = loadState();
   let filteredQuestions = [];
   let currentModalIndex = -1;
@@ -25,22 +29,31 @@
         solved: saved.solved || {},
         review: saved.review || {},
         understoodTricks: saved.understoodTricks || {},
+        ownerId: saved.ownerId || null,
+        pendingTricks: saved.pendingTricks || {},
         theme: saved.theme || "light",
         updatedAt: saved.updatedAt || null
       };
     } catch {
-      return { solved: {}, review: {}, understoodTricks: {}, theme: "light", updatedAt: null };
+      return emptyState("light");
     }
   }
 
-  function saveState(skipCloud) {
-    state.updatedAt = new Date().toISOString();
+  function emptyState(theme) {
+    return { solved: {}, review: {}, understoodTricks: {}, theme, updatedAt: null, ownerId: null, pendingTricks: {} };
+  }
+
+  function cacheState() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch {}
-    if (!skipCloud && currentUser && sb) {
-      scheduleCloudPush();
-    }
+  }
+
+  function saveState(trickOnly = false) {
+    if (!trickOnly) generalRevision++;
+    state.updatedAt = new Date().toISOString();
+    cacheState();
+    if (progressReady && currentUser && sb) scheduleCloudPush();
   }
 
   function getUserDisplayName(user) {
@@ -71,33 +84,100 @@
   function scheduleCloudPush() {
     updateAuthButton("saving");
     clearTimeout(syncTimer);
-    syncTimer = setTimeout(pushUserProgress, 350);
+    syncTimer = setTimeout(flushProgress, 350);
   }
 
-  async function pushUserProgress() {
-    if (!currentUser || !sb) return;
+  // Keep explicit removals separate from missing keys in an older or offline snapshot.
+  function applyTrickChanges(base, changes) {
+    const marks = { ...base };
+    for (const [id, checked] of Object.entries(changes)) {
+      if (checked) marks[id] = true;
+      else delete marks[id];
+    }
+    return marks;
+  }
+
+  function flushProgress() {
+    clearTimeout(syncTimer);
+    syncTimer = null;
+    const version = loadVersion;
+    syncQueue = syncQueue.then(() => pushUserProgress(version));
+    return syncQueue;
+  }
+
+  async function pushUserProgress(version, retries = 2) {
+    if (version !== loadVersion || !progressReady || !currentUser || !sb) return;
     try {
-      const { error } = await sb.from("user_progress").upsert(
-        {
-          user_id: currentUser.id,
-          display_name: getUserDisplayName(currentUser),
+      const user = currentUser;
+      // Rebase this tab's edits on the latest marks before saving a JSON column.
+      const { data, error: readError } = await sb.from("user_progress")
+        .select("understood_tricks, updated_at").eq("user_id", user.id).maybeSingle();
+      if (version !== loadVersion) return;
+      if (readError) throw readError;
+      const edits = { ...state.pendingTricks };
+      const marks = applyTrickChanges(data?.understood_tricks ?? state.understoodTricks, edits);
+      const revision = generalRevision;
+      const patch = { updated_at: new Date().toISOString() };
+      if (!data || Object.keys(edits).length) patch.understood_tricks = marks;
+      if (!data || revision) {
+        Object.assign(patch, {
+          display_name: getUserDisplayName(user),
           solved: state.solved,
           review: state.review,
-          understood_tricks: state.understoodTricks || {},
-          theme: state.theme,
-          updated_at: state.updatedAt || new Date().toISOString()
-        },
-        { onConflict: "user_id" }
-      );
-      if (error) throw error;
-      updateAuthButton("synced");
+          theme: state.theme
+        });
+      }
+      // If another device saved between our read and write, retry with its new marks.
+      let result;
+      if (data) {
+        const update = sb.from("user_progress").update(patch).eq("user_id", user.id);
+        const guarded = data.updated_at == null ? update.is("updated_at", null) : update.eq("updated_at", data.updated_at);
+        result = await guarded.select("user_id");
+      } else {
+        result = await sb.from("user_progress").insert({ user_id: user.id, ...patch });
+      }
+      if (version !== loadVersion) return;
+      if (result.error?.code === "23505" || (data && !result.error && !result.data?.length)) {
+        if (retries) return pushUserProgress(version, retries - 1);
+        throw new Error("Concurrent progress update");
+      }
+      if (result.error) throw result.error;
+      if (generalRevision === revision) generalRevision = 0;
+      for (const [id, value] of Object.entries(edits)) {
+        if (state.pendingTricks[id] === value) delete state.pendingTricks[id];
+      }
+      state.understoodTricks = applyTrickChanges(marks, state.pendingTricks);
+      cacheState();
+      renderTricksMap();
+      if (!syncTimer) updateAuthButton("synced");
     } catch {
-      updateAuthButton("error");
+      if (version === loadVersion) updateAuthButton("error");
     }
+  }
+
+  function clearAccount() {
+    loadVersion++;
+    clearTimeout(syncTimer);
+    syncTimer = null;
+    progressReady = false;
+    generalRevision = 0;
+    currentUser = null;
+    state = emptyState(state.theme);
+    try { localStorage.removeItem(STORAGE_KEY); } catch {}
+    updateStats();
+    renderTable();
+    renderTricksMap();
+    updateAuthButton();
   }
 
   async function loadUserProgress(user) {
     if (!user || !sb) return;
+    if (state.ownerId && state.ownerId !== user.id) clearAccount();
+    const version = ++loadVersion;
+    currentUser = user;
+    progressReady = false;
+    clearTimeout(syncTimer);
+    syncTimer = null;
     updateAuthButton("saving");
     try {
       const { data, error } = await sb
@@ -105,15 +185,23 @@
         .select("display_name, solved, review, understood_tricks, theme, updated_at")
         .eq("user_id", user.id)
         .maybeSingle();
+      if (version !== loadVersion) return;
       if (error) throw error;
 
+      // Older site versions did not tag the local cache with its account.
+      // Carry over its positive marks once. Later loads replay only unsaved edits.
+      if (!state.ownerId || !data) {
+        for (const [id, checked] of Object.entries(state.understoodTricks)) {
+          if (checked && !data?.understood_tricks?.[id]) state.pendingTricks[id] = true;
+        }
+      }
+      state.ownerId = user.id;
       if (data) {
         state.solved = data.solved || {};
         state.review = data.review || {};
-        state.understoodTricks = data.understood_tricks || {};
+        state.understoodTricks = applyTrickChanges(data.understood_tricks, state.pendingTricks);
         state.theme = data.theme || state.theme || "light";
         state.updatedAt = data.updated_at || new Date().toISOString();
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
         applyTheme();
         updateStats();
         renderTable();
@@ -121,12 +209,13 @@
         if (currentModalIndex >= 0 && !els.modal.classList.contains("hidden")) {
           updateModalStatusButtons();
         }
-      } else {
-        await pushUserProgress();
       }
-      updateAuthButton("synced");
+      cacheState();
+      progressReady = true;
+      if (!data || Object.keys(state.pendingTricks).length) scheduleCloudPush();
+      else updateAuthButton("synced");
     } catch {
-      updateAuthButton("error");
+      if (version === loadVersion) updateAuthButton("error");
     }
   }
 
@@ -168,10 +257,6 @@
     resetFiltersBtn: document.getElementById("resetFiltersBtn"),
     tableBody: document.getElementById("questionsTableBody"),
     tricksMapContainer: document.getElementById("tricksMapContainer"),
-    tricksUnderstoodCount: document.getElementById("tricksUnderstoodCount"),
-    tricksTotalCount: document.getElementById("tricksTotalCount"),
-    tricksProgressBarFill: document.getElementById("tricksProgressBarFill"),
-    toggleUnunderstoodOnly: document.getElementById("toggleUnunderstoodOnly"),
     trickVideoModal: document.getElementById("trickVideoModal"),
     closeVideoModalBtn: document.getElementById("closeVideoModalBtn"),
     videoModalTitle: document.getElementById("videoModalTitle"),
@@ -412,103 +497,26 @@
     renderMath(els.tableBody);
   }
 
-  // Render Tricks Cheat Sheet Map
+  const tree = window.createSkillTree(els.tricksMapContainer, {
+    taxonomy: TAX, getPool: getActivePool, setUnderstood: setTrickUnderstood, formatRichText, renderMath
+  });
+
   function renderTricksMap() {
-    const pool = getActivePool();
-    const midtermOnly = els.toggleMidtermOnly.checked;
-    const onlyUnunderstood = els.toggleUnunderstoodOnly ? els.toggleUnunderstoodOnly.checked : false;
-    const understoodMap = state.understoodTricks || {};
-
-    const visibleTypes = TAX.types.filter(t => !midtermOnly || t.isMidtermCore);
-    const allVisibleTricks = Object.entries(TAX.tricks).filter(([, tr]) => {
-      const t = getTypeObj(tr.type);
-      return !midtermOnly || t.isMidtermCore;
-    });
-    const understoodCount = allVisibleTricks.filter(([tid]) => Boolean(understoodMap[tid])).length;
-    const totalTricks = allVisibleTricks.length;
-    if (els.tricksUnderstoodCount) els.tricksUnderstoodCount.textContent = understoodCount;
-    if (els.tricksTotalCount) els.tricksTotalCount.textContent = totalTricks;
-    if (els.tricksProgressBarFill) {
-      els.tricksProgressBarFill.style.width = `${totalTricks ? Math.round((understoodCount / totalTricks) * 100) : 0}%`;
+    tree.update(state.understoodTricks, els.toggleMidtermOnly.checked);
+    if (currentVideoTrickId) {
+      els.videoModalUnderstoodCb.checked = Boolean(state.understoodTricks[currentVideoTrickId]);
     }
-
-    const sectionsHtml = visibleTypes.map(t => {
-      const subBlocks = t.subtypes.map(sub => {
-        const subTricks = Object.entries(TAX.tricks).filter(([tid, tr]) => {
-          if (tr.type !== t.id || tr.subtype !== sub.id) return false;
-          if (onlyUnunderstood && understoodMap[tid]) return false;
-          return true;
-        });
-        if (subTricks.length === 0) return "";
-        const cards = subTricks.map(([tid, tr]) => {
-          const count = pool.filter(q => q.tricks.includes(tid)).length;
-          const isUnderstood = Boolean(understoodMap[tid]);
-          const hasVideo = t.isMidtermCore && tr.hasVideo !== false;
-          return `
-            <div class="trick-card ${isUnderstood ? "is-understood" : ""}" data-trick-card="${tid}">
-              <div class="trick-card-head">
-                <h4>${tr.name}</h4>
-                <span class="count-pill">${count} שאלות</span>
-              </div>
-              <div class="trick-detail"><strong>מתי מזהים?</strong> ${formatRichText(tr.when)}</div>
-              <div class="trick-detail"><strong>איך הטריק עובד?</strong> ${formatRichText(tr.how)}</div>
-              <div class="trick-pitfall">⚠️ <strong>מלכודת נפוצה:</strong> ${formatRichText(tr.pitfall)}</div>
-              <div class="trick-card-actions">
-                ${hasVideo ? `<button type="button" class="btn btn-video" data-watch-trick="${tid}">🎬 סרטון הסבר</button>` : ""}
-                <button type="button" class="btn btn-soft" data-jump-trick="${tid}">📋 הצג ${count} שאלות</button>
-                <button type="button" class="btn btn-outline" data-gen-trick="${tid}">${GEN.hasTemplate(tid) ? "⚡ צור שאלה חדשה" : "🤖 פרומפט AI לטריק"}</button>
-              </div>
-              <div class="trick-understood-row">
-                <label class="trick-understood-label">
-                  <input type="checkbox" data-understood-trick="${tid}" ${isUnderstood ? "checked" : ""} />
-                  <span>✓ הבנתי את הטריק</span>
-                </label>
-              </div>
-            </div>
-          `;
-        }).join("");
-        return `
-          <div class="subtype-block">
-            <h3>תת-סוג: ${sub.name}</h3>
-            <div class="tricks-grid">${cards}</div>
-          </div>
-        `;
-      }).filter(Boolean).join("");
-
-      if (!subBlocks) return "";
-      return `
-        <div class="type-section">
-          <div class="type-section-header" style="background:${t.bg};">
-            <h2 style="color:${t.color};">${t.name}</h2>
-            <span class="count-pill">${pool.filter(q => q.type === t.id).length} שאלות בסוג זה</span>
-          </div>
-          ${subBlocks}
-        </div>
-      `;
-    }).filter(Boolean).join("");
-
-    if (!sectionsHtml && onlyUnunderstood) {
-      els.tricksMapContainer.innerHTML = `
-        <div class="gen-card empty-state" style="padding:36px; text-align:center;">
-          🎉 <strong>כל הכבוד!</strong> סימנת את כל ${totalTricks} הטריקים כהובנו!
-        </div>
-      `;
-    } else {
-      els.tricksMapContainer.innerHTML = sectionsHtml;
-    }
-
-    renderMath(els.tricksMapContainer);
   }
 
   function setTrickUnderstood(tid, checked) {
+    // A guest unchecking a local mark must not remove a future account's cloud mark.
+    if (checked || currentUser || state.ownerId) state.pendingTricks[tid] = checked;
+    else delete state.pendingTricks[tid];
     if (!state.understoodTricks) state.understoodTricks = {};
     if (checked) state.understoodTricks[tid] = true;
     else delete state.understoodTricks[tid];
-    saveState();
+    saveState(true);
     renderTricksMap();
-    if (currentVideoTrickId === tid && els.videoModalUnderstoodCb) {
-      els.videoModalUnderstoodCb.checked = Boolean(checked);
-    }
   }
 
   function openTrickVideoModal(tid) {
@@ -672,6 +680,7 @@
   function switchTab(tabId) {
     document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabId));
     document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === tabId));
+    if (tabId === "tricksTab") tree.refresh();
   }
 
   // Event Listeners
@@ -764,8 +773,8 @@
     }
   });
 
-  // Tricks Map delegated clicks & checkboxes
-  els.tricksMapContainer.addEventListener("click", e => {
+  // The tree delegates these actions to the existing player, table and generator.
+  tree.root.addEventListener("click", e => {
     const watchBtn = e.target.closest("[data-watch-trick]");
     if (watchBtn) {
       openTrickVideoModal(watchBtn.dataset.watchTrick);
@@ -801,17 +810,6 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
   });
-
-  els.tricksMapContainer.addEventListener("change", e => {
-    const cb = e.target.closest("[data-understood-trick]");
-    if (cb) {
-      setTrickUnderstood(cb.dataset.understoodTrick, cb.checked);
-    }
-  });
-
-  if (els.toggleUnunderstoodOnly) {
-    els.toggleUnunderstoodOnly.addEventListener("change", () => renderTricksMap());
-  }
 
   if (els.closeVideoModalBtn) {
     els.closeVideoModalBtn.addEventListener("click", closeTrickVideoModal);
@@ -949,6 +947,7 @@
   renderTable();
   renderTricksMap();
   renderGeneratorChecklist();
+  if (new URLSearchParams(location.search).get("tab") === "tricks") switchTab("tricksTab");
 
   // Auth modal & Supabase session management
   function setAuthMode(mode) {
@@ -1052,21 +1051,20 @@
 
     els.authLogoutBtn.addEventListener("click", async () => {
       if (!sb) return;
+      if (syncTimer || Object.keys(state.pendingTricks).length) await flushProgress();
+      else await syncQueue;
+      if (Object.keys(state.pendingTricks).length && !confirm("יש סימונים שטרם סונכרנו. יציאה עלולה למחוק אותם מהמכשיר. לצאת בכל זאת?")) return;
       await sb.auth.signOut();
-      currentUser = null;
-      state = { solved: {}, review: {}, understoodTricks: {}, theme: state.theme || "light", updatedAt: null };
-      try { localStorage.removeItem(STORAGE_KEY); } catch {}
-      updateStats();
-      renderTable();
-      renderTricksMap();
-      updateAuthButton();
+      if (currentUser) clearAccount();
       closeAuthModal();
       showToast("התנתקת מהחשבון");
     });
   }
 
   if (sb) {
+    const initialVersion = loadVersion;
     sb.auth.getSession().then(({ data }) => {
+      if (initialVersion !== loadVersion) return;
       if (data && data.session && data.session.user) {
         currentUser = data.session.user;
         loadUserProgress(currentUser);
@@ -1077,11 +1075,15 @@
 
     sb.auth.onAuthStateChange((event, session) => {
       if (event === "SIGNED_OUT") {
-        currentUser = null;
-        updateAuthButton();
+        if (currentUser) clearAccount();
       } else if (session && session.user) {
-        currentUser = session.user;
-        updateAuthButton();
+        if (session.user.id !== currentUser?.id) {
+          // Supabase auth callbacks must return before querying the database.
+          const version = loadVersion;
+          setTimeout(() => {
+            if (version === loadVersion) loadUserProgress(session.user);
+          }, 0);
+        }
       }
     });
   }

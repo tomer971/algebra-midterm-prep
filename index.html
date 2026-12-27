@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=tree1" />
 </head>
 <body>
   <header>
@@ -130,18 +130,6 @@
 
     <!-- TAB 2: Tricks & Subtypes Map -->
     <section id="tricksTab" class="tab-panel">
-      <div class="tricks-progress-card">
-        <div class="tricks-progress-info">
-          <span class="tricks-progress-label">🧠 שליטה בטריקים: <strong id="tricksUnderstoodCount">0</strong> / <strong id="tricksTotalCount">0</strong> הובנו</span>
-          <div class="progress-bar-wrap tricks-bar-wrap">
-            <div class="progress-bar-fill" id="tricksProgressBarFill"></div>
-          </div>
-        </div>
-        <label class="toggle-pill tricks-filter-pill" title="מציג רק טריקים שטרם סימנת כהבנתי">
-          <input type="checkbox" id="toggleUnunderstoodOnly" />
-          <span>🔍 רק טריקים שעוד לא הבנתי</span>
-        </label>
-      </div>
       <div id="tricksMapContainer"></div>
     </section>
 
@@ -296,6 +284,7 @@
   <script src="data/questions-ch5-midterm.js"></script>
   <script src="data/questions-extra.js"></script>
   <script src="generator.js"></script>
-  <script src="app.js"></script>
+  <script src="skill-tree.js?v=1"></script>
+  <script src="app.js?v=tree1"></script>
 </body>
 </html>

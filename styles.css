@@ -430,129 +430,7 @@ tbody tr.row-solved { background: rgba(16, 185, 129, 0.04); }
   min-width: 122px;
 }
 
-/* Cheat Sheet / Trick Map */
-.type-section {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  margin-bottom: 18px;
-  overflow: hidden;
-  box-shadow: var(--shadow);
-}
-.type-section-header {
-  padding: 14px 18px;
-  border-bottom: 1px solid var(--border);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-.type-section-header h2 {
-  margin: 0;
-  font-size: 1.1rem;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.subtype-block {
-  padding: 14px 18px;
-  border-bottom: 1px solid var(--border);
-}
-.subtype-block:last-child { border-bottom: none; }
-.subtype-block h3 {
-  margin: 0 0 12px;
-  font-size: 0.96rem;
-  color: var(--text-muted);
-}
-.tricks-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
-  gap: 12px;
-}
-.trick-card {
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.trick-card-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 8px;
-}
-.trick-card h4 { margin: 0; font-size: 0.95rem; color: var(--primary); }
-.count-pill {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  padding: 2px 8px;
-  border-radius: 999px;
-  font-size: 0.76rem;
-  font-weight: 700;
-  white-space: nowrap;
-}
-.trick-detail { font-size: 0.85rem; }
-.trick-detail strong { color: var(--text); }
-.trick-pitfall {
-  font-size: 0.82rem;
-  background: var(--warn-soft);
-  padding: 6px 10px;
-  border-radius: 8px;
-}
-.trick-card-actions {
-  margin-top: auto;
-  padding-top: 6px;
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  align-items: center;
-}
-
-/* Tricks Map Progress Bar & Understood Checkbox */
-.tricks-progress-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 14px 18px;
-  margin-bottom: 18px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  box-shadow: var(--shadow);
-}
-.tricks-progress-info {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  flex: 1;
-  min-width: 260px;
-}
-.tricks-progress-label {
-  font-size: 0.92rem;
-  white-space: nowrap;
-}
-.tricks-bar-wrap {
-  max-width: 340px;
-  flex: 1;
-}
-.trick-card.is-understood {
-  border-color: rgba(16, 185, 129, 0.55);
-  background: linear-gradient(180deg, rgba(16, 185, 129, 0.07) 0%, var(--surface-2) 100%);
-}
-.trick-understood-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding-top: 8px;
-  margin-top: 4px;
-  border-top: 1px dashed var(--border);
-}
+/* Video progress */
 .trick-understood-label {
   display: inline-flex;
   align-items: center;
@@ -577,24 +455,6 @@ tbody tr.row-solved { background: rgba(16, 185, 129, 0.04); }
   accent-color: #10b981;
   cursor: pointer;
 }
-.trick-card.is-understood .trick-understood-label {
-  background: rgba(16, 185, 129, 0.14);
-  border-color: #10b981;
-  color: #059669;
-}
-[data-theme="dark"] .trick-card.is-understood .trick-understood-label {
-  color: #34d399;
-}
-.btn-video {
-  background: linear-gradient(135deg, #2563eb, #0ea5e9);
-  color: #fff;
-  border: none;
-  font-weight: 700;
-}
-.btn-video:hover {
-  filter: brightness(1.08);
-}
-
 /* Video Lightbox Modal */
 .video-modal-dialog {
   max-width: 960px;
@@ -982,9 +842,6 @@ tbody tr.row-solved { background: rgba(16, 185, 129, 0.04); }
     font-size: 0.9rem;
   }
 
-  .tricks-grid {
-    grid-template-columns: 1fr;
-  }
   .gen-actions-bar {
     flex-direction: column;
     align-items: stretch;
@@ -1019,4 +876,17 @@ tbody tr.row-solved { background: rgba(16, 185, 129, 0.04); }
     flex: 1;
     justify-content: center;
   }
+}
+
+/* Give the diagram the full width and use its own topic progress on this tab. */
+.container:has(#tricksTab.active) { max-width: none; padding: 0; }
+.container:has(#tricksTab.active) .progress-strip,
+body:has(#tricksTab.active) > header .brand p { display: none; }
+.container:has(#tricksTab.active) .tabs { margin-bottom: 0; padding-inline: 8px; }
+body:has(#tricksTab.active) > header { position: static; }
+body:has(#tricksTab.active) .header-inner { padding-block: 8px; max-width: none; gap: 6px; }
+body:has(#tricksMapContainer.wide) { overflow: hidden; }
+@media (max-width: 900px) {
+  body:has(#tricksTab.active) > header .brand { display: none; }
+  body:has(#tricksTab.active) .header-controls { justify-content: center; }
 }
