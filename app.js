@@ -32,7 +32,8 @@
         understoodTricks: saved.understoodTricks || {},
         ownerId: saved.ownerId || null,
         pendingTricks: saved.pendingTricks || {},
-        theme: saved.theme || "light",
+        theme: saved.theme === "dark" ? "dark" : "light",
+        pendingTheme: Boolean(saved.pendingTheme),
         updatedAt: saved.updatedAt || null
       };
     } catch {
@@ -50,8 +51,8 @@
     } catch {}
   }
 
-  function saveState(trickOnly = false) {
-    if (!trickOnly) generalRevision++;
+  function saveState(kind = "practice") {
+    if (kind === "practice") generalRevision++;
     state.updatedAt = new Date().toISOString();
     cacheState();
     if (progressReady && currentUser && sb) scheduleCloudPush();
@@ -67,17 +68,17 @@
   function updateAuthButton(syncState) {
     if (!els.authBtn) return;
     if (!currentUser) {
-      els.authBtn.textContent = "👤 התחבר / הירשם";
+      els.authBtn.querySelector("span").textContent = "כניסה לחשבון";
       els.authBtn.title = "התחבר או הירשם לסנכרון ההתקדמות";
       return;
     }
     const name = getUserDisplayName(currentUser);
     if (syncState === "saving") {
-      els.authBtn.textContent = `☁️ ${name} (שומר...)`;
+      els.authBtn.querySelector("span").textContent = `${name} (שומר...)`;
     } else if (syncState === "error") {
-      els.authBtn.textContent = `⚠️ ${name} (שגיאת סנכרון)`;
+      els.authBtn.querySelector("span").textContent = `${name} (שגיאת סנכרון)`;
     } else {
-      els.authBtn.textContent = `👤 ${name} ✓`;
+      els.authBtn.querySelector("span").textContent = `${name} ✓`;
       els.authBtn.title = `מחובר בתור ${currentUser.email} — לחץ לפרטי חשבון`;
     }
   }
@@ -120,12 +121,12 @@
       const revision = generalRevision;
       const patch = { updated_at: new Date().toISOString() };
       if (!data || Object.keys(edits).length) patch.understood_tricks = marks;
+      if (!data || state.pendingTheme) patch.theme = state.theme;
       if (!data || revision) {
         Object.assign(patch, {
           display_name: getUserDisplayName(user),
           solved: state.solved,
-          review: state.review,
-          theme: state.theme
+          review: state.review
         });
       }
       // If another device saved between our read and write, retry with its new marks.
@@ -143,6 +144,7 @@
         throw new Error("Concurrent progress update");
       }
       if (result.error) throw result.error;
+      if (patch.theme === state.theme) state.pendingTheme = false;
       if (generalRevision === revision) generalRevision = 0;
       for (const [id, value] of Object.entries(edits)) {
         if (state.pendingTricks[id] === value) delete state.pendingTricks[id];
@@ -201,7 +203,7 @@
         state.solved = data.solved || {};
         state.review = data.review || {};
         state.understoodTricks = applyTrickChanges(data.understood_tricks, state.pendingTricks);
-        state.theme = data.theme || state.theme || "light";
+        if (!state.pendingTheme && ["light", "dark"].includes(data.theme)) state.theme = data.theme;
         state.updatedAt = data.updated_at || new Date().toISOString();
         applyTheme();
         updateStats();
@@ -213,7 +215,7 @@
       }
       cacheState();
       progressReady = true;
-      if (!data || Object.keys(state.pendingTricks).length) scheduleCloudPush();
+      if (!data || state.pendingTheme || Object.keys(state.pendingTricks).length) scheduleCloudPush();
       else updateAuthButton("synced");
     } catch {
       if (version === loadVersion) updateAuthButton("error");
@@ -305,10 +307,57 @@
     if (!str) return "";
     // המרה בטוחה של **מודגש** בלי לפגוע בנוסחאות LaTeX
     return str
+      .replace(/\n*(\$\$[^$]+\$\$)\n*/g, "$1")
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
       .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+  }
+
+  // Keep descriptions of multiple-choice questions neutral until the solution is opened.
+  const choiceTitles = {
+    "mid-1.4": "דרגת מטריצה לפי מספר הפתרונות",
+    "mid-1.5": "פתירות של מערכת משוואות ליניאריות",
+    "mid-2.1": "מכפלה של מטריצה אנטי־סימטרית",
+    "mid-2.2": "חישוב סכום סקלרים בעזרת כפל מטריצות",
+    "mid-2.3": "שורות אפסים במכפלת מטריצות",
+    "mid-3.1": "שורשים של פולינום עם מקדמים מרוכבים",
+    "mid-3.4": "שורשים ונגזרת של פולינום",
+    "mid-4.7": "זיהוי תת־מרחב של פונקציות",
+    "mid-4.8": "תכונות של קבוצה פורשת"
+  };
+
+  function questionTitle(q) {
+    return choiceTitles[q.id] || q.summary;
+  }
+
+  function formatQuestion(q) {
+    // Match labels only outside TeX. Some banks put every option on the same line.
+    const source = q.question;
+    const pattern = /\$\$[\s\S]*?\$\$|\$[^$]*\$|(?:^|\s)([א-ט](?:[-–][א-ט])?|[1-9]\d?)\.\s+/gu;
+    const parts = Array.from(source.matchAll(pattern)).filter(m => m[1]);
+    if (parts.length < 2) return formatRichText(source);
+    const choice = Boolean(choiceTitles[q.id]);
+    const prompt = formatRichText(source.slice(0, parts[0].index).trim());
+    const items = parts.map((m, index) => {
+      const text = source.slice(m.index + m[0].length, parts[index + 1]?.index).trim();
+      return '<li><span class="part-key">' + m[1] + '</span><div>' + formatRichText(text) + '</div></li>';
+    });
+    return prompt + '<ol class="question-parts' + (choice ? ' choices' : '') +
+      '" aria-label="' + (choice ? 'אפשרויות תשובה' : 'סעיפי השאלה') + '">' + items.join('') + '</ol>';
+  }
+
+  // Allow a long list of angles or roots to wrap between entries. Never
+  // insert a break inside a group, a bracketed expression or an array.
+  function wrapMathLists(tex) {
+    if (tex.split(",").length < 4 || /\\(?:begin|left|right|text)\b/.test(tex)) return tex;
+    let depth = 0;
+    return tex.replace(/[()[\]{},]/g, (token, offset) => {
+      if (tex[offset - 1] === "\\") return token;
+      if (token === ",") return depth ? token : ",\\allowbreak ";
+      depth += "([{".includes(token) ? 1 : -1;
+      return token;
+    });
   }
 
   function renderMath(rootEl) {
@@ -319,6 +368,7 @@
             { left: "$$", right: "$$", display: true },
             { left: "$", right: "$", display: false }
           ],
+          preProcess: wrapMathLists,
           throwOnError: false
         });
       } catch (e) {
@@ -337,7 +387,10 @@
   // Theme
   function applyTheme() {
     document.documentElement.setAttribute("data-theme", state.theme);
-    els.themeToggleBtn.textContent = state.theme === "dark" ? "☀️ מצב בהיר" : "🌙 מצב כהה";
+    const label = state.theme === "dark" ? "מצב בהיר" : "מצב כהה";
+    els.themeToggleBtn.querySelector("span").textContent = label;
+    els.themeToggleBtn.title = label;
+    els.themeToggleBtn.setAttribute("aria-label", label);
   }
 
   // Active dataset respecting "Midterm Only" toggle
@@ -419,6 +472,9 @@
     els.statTotal.textContent = total;
     els.statSolved.textContent = solved;
     els.statReview.textContent = review;
+    document.querySelectorAll(".course-scope").forEach(el => {
+      el.textContent = els.toggleMidtermOnly.checked ? "בוחן אמצע" : "כל החומר";
+    });
     const pct = total ? Math.round((solved / total) * 100) : 0;
     els.progressBarFill.style.width = `${pct}%`;
   }
@@ -464,7 +520,7 @@
       const isReview = !!state.review[q.id];
 
       const tricksHtml = blindMode
-        ? `<span class="blind-mask">🙈 מוסתר (בחינה עיוורת)</span>`
+        ? `<span class="blind-mask">מוסתר (בחינה עיוורת)</span>`
         : `<div class="tricks-list">${q.tricks.map(tid => {
             const tr = getTrickObj(tid);
             return `<button type="button" class="trick-chip" data-filter-trick="${tid}" title="סנן לפי טריק זה">${tr.name}</button>`;
@@ -480,15 +536,15 @@
           </td>
           <td class="source-cell">${q.source}</td>
           <td>
-            <span class="type-badge" style="color:${t.color}; background:${t.bg};">${t.shortName}</span>
+            <span class="type-badge">${t.shortName}</span>
             <span class="subtype-label">${subName}</span>
           </td>
-          <td>${formatRichText(q.summary)}</td>
+          <td>${formatRichText(questionTitle(q))}</td>
           <td>${tricksHtml}</td>
           <td>
             <div class="action-cell">
-              <button type="button" class="btn btn-primary" data-open-idx="${idx}" data-with-ans="0">פתח בלי תשובה</button>
-              <button type="button" class="btn btn-outline" data-open-idx="${idx}" data-with-ans="1">פתח עם תשובה</button>
+              <button type="button" class="btn btn-primary" data-open-idx="${idx}" data-with-ans="0">לתרגול</button>
+              <button type="button" class="btn btn-outline" data-open-idx="${idx}" data-with-ans="1">עם פתרון</button>
             </div>
           </td>
         </tr>
@@ -499,7 +555,7 @@
   }
 
   const tree = window.createSkillTree(els.tricksMapContainer, {
-    taxonomy: TAX, getPool: getActivePool, setUnderstood: setTrickUnderstood, formatRichText, renderMath, navigate
+    taxonomy: TAX, getPool: getActivePool, setUnderstood: setTrickUnderstood, formatRichText, formatQuestion, renderMath, navigate
   });
 
   function renderTricksMap() {
@@ -516,7 +572,7 @@
     if (!state.understoodTricks) state.understoodTricks = {};
     if (checked) state.understoodTricks[tid] = true;
     else delete state.understoodTricks[tid];
-    saveState(true);
+    saveState("trick");
     renderTricksMap();
   }
 
@@ -557,7 +613,7 @@
           .map(([tid, tr]) => {
             const supported = GEN.hasTemplate(tid);
             return `
-              <label class="gen-trick-check ${supported ? "" : "is-ai-only"}" title="${supported ? "נתמך במחולל האוטומטי" : "אין תבנית אוטומטית לטריק זה — השתמש ב-'העתק פרומפט ל-AI'"}">
+              <label class="gen-trick-check ${supported ? "" : "is-ai-only"}" title="${supported ? "נתמך במחולל האוטומטי" : "אין תבנית אוטומטית לטריק זה — השתמש ב-'העתקת הנחיה ל־AI'"}">
                 <input type="checkbox" name="genTrick" value="${tid}" data-supported="${supported ? "1" : "0"}" />
                 <span>${tr.name}</span>
                 ${supported ? "" : `<span class="gen-ai-only-badge">AI בלבד</span>`}
@@ -566,7 +622,7 @@
           }).join("");
         return `
           <div class="gen-trick-group">
-            <div class="gen-trick-group-title" style="color:${t.color};">${t.shortName}</div>
+            <div class="gen-trick-group-title">${t.shortName}</div>
             ${items}
           </div>
         `;
@@ -583,11 +639,11 @@
     els.generatedOutput.innerHTML = questions.map((q, idx) => {
       const t = getTypeObj(q.type);
       const tricksHtml = blindMode && !showAnswerInitially
-        ? `<span class="blind-mask">🙈 טריקים מוסתרים (בחינה עיוורת)</span>`
+        ? `<span class="blind-mask">טריקים מוסתרים (בחינה עיוורת)</span>`
         : `<div class="tricks-list">${q.tricks.map(tid => `<span class="trick-chip">${getTrickObj(tid).name}</span>`).join("")}</div>`;
 
       const fallbackHtml = q.fallbackTricks && q.fallbackTricks.length
-        ? `<div class="gen-fallback-banner">⚠️ <strong>שים לב:</strong> לטריק שבחרת (${q.fallbackTricks.map(tid => getTrickObj(tid).name).join(", ")}) אין עדיין תבנית אוטומטית במחולל, ולכן הוגרלה שאלה חלופית מאותה קטגוריה. לשאלה מדויקת על הטריק הזה לחץ על <strong>"🤖 העתק פרומפט ל-AI"</strong> למעלה.</div>`
+        ? `<div class="gen-fallback-banner"><strong>שים לב:</strong> לטריק שבחרת (${q.fallbackTricks.map(tid => getTrickObj(tid).name).join(", ")}) אין עדיין תבנית אוטומטית במחולל, ולכן הוגרלה שאלה חלופית מאותה קטגוריה. לשאלה מדויקת על הטריק הזה לחץ על <strong>"העתקת הנחיה ל־AI"</strong> למעלה.</div>`
         : "";
 
       return `
@@ -595,22 +651,22 @@
           ${fallbackHtml}
           <div class="gen-card-header">
             <div>
-              <span class="type-badge" style="color:${t.color}; background:${t.bg};">${t.shortName}</span>
+              <span class="type-badge">${t.shortName}</span>
               <strong style="margin-right:8px;">${formatRichText(q.title || q.source)}</strong>
             </div>
             <span style="font-size:0.8rem; color:var(--text-muted);">${q.source}</span>
           </div>
           <div style="margin-bottom:12px;">${tricksHtml}</div>
-          <div class="gen-question-body">${formatRichText(q.question)}</div>
+          <div class="gen-question-body">${formatQuestion(q)}</div>
           <div style="display:flex; flex-wrap:wrap; gap:8px;">
-            <button type="button" class="btn btn-warn" data-gen-hint="${idx}">💡 הצג רמז (הטריק)</button>
-            <button type="button" class="btn btn-primary" data-gen-sol="${idx}">${showAnswerInitially ? "🙈 הסתר פתרון מלא" : "✅ הצג פתרון מלא"}</button>
+            <button type="button" class="btn btn-warn" data-gen-hint="${idx}">הצג רמז</button>
+            <button type="button" class="btn btn-primary" data-gen-sol="${idx}">${showAnswerInitially ? "הסתר פתרון מלא" : "הצג פתרון מלא"}</button>
           </div>
           <div class="reveal-box hint-box hidden" id="genHint-${idx}">
-            <strong>💡 רמז (טריק: ${q.tricks.map(tid => getTrickObj(tid).name).join(" + ")}):</strong>\n${formatRichText(q.hint)}
+            <strong>רמז (טריק: ${q.tricks.map(tid => getTrickObj(tid).name).join(" + ")}):</strong>\n${formatRichText(q.hint)}
           </div>
           <div class="reveal-box solution-box ${showAnswerInitially ? "" : "hidden"}" id="genSol-${idx}">
-            <strong>✅ פתרון מלא:</strong>\n${formatRichText(q.solution)}
+            <strong>פתרון מלא:</strong>\n${formatRichText(q.solution)}
           </div>
         </div>
       `;
@@ -630,32 +686,32 @@
     const blindMode = els.toggleBlindMode.checked;
 
     els.modalMeta.innerHTML = `
-      <span class="type-badge" style="color:${t.color}; background:${t.bg}; margin:0;">${t.shortName}</span>
+      <span class="type-badge">${t.shortName}</span>
       <span style="font-size:0.84rem; color:var(--text-muted);">${subName}</span>
       <span style="font-size:0.84rem; font-weight:700;">• ${q.source}</span>
     `;
-    els.modalTitle.innerHTML = formatRichText(q.summary);
+    els.modalTitle.innerHTML = formatRichText(questionTitle(q));
 
     const tricksMarkup = q.tricks.map(tid => `<span class="trick-chip">${getTrickObj(tid).name}</span>`).join("");
     if (blindMode && !withAnswer) {
-      els.modalTricksRow.innerHTML = `<span class="blind-mask">🙈 הטריקים מוסתרים במצב בחינה עיוורת — לחץ על "הצג רמז" כדי לחשוף</span>`;
+      els.modalTricksRow.innerHTML = `<span class="blind-mask">הטריקים מוסתרים במצב בחינה עיוורת — לחץ על "הצג רמז" כדי לחשוף</span>`;
     } else {
       els.modalTricksRow.innerHTML = `<div class="tricks-list">${tricksMarkup}</div>`;
     }
 
-    els.modalQuestion.innerHTML = formatRichText(q.question);
-    els.modalHintBox.innerHTML = `<strong>💡 רמז (טריקים: ${q.tricks.map(tid => getTrickObj(tid).name).join(" + ")}):</strong>\n${formatRichText(q.hint)}`;
-    els.modalSolutionBox.innerHTML = `<strong>✅ פתרון מלא:</strong>\n${formatRichText(q.solution)}`;
+    els.modalQuestion.innerHTML = formatQuestion(q);
+    els.modalHintBox.innerHTML = `<strong>רמז (טריקים: ${q.tricks.map(tid => getTrickObj(tid).name).join(" + ")}):</strong>\n${formatRichText(q.hint)}`;
+    els.modalSolutionBox.innerHTML = `<strong>פתרון מלא:</strong>\n${formatRichText(q.solution)}`;
 
     els.modalHintBox.classList.add("hidden");
-    els.modalHintToggle.textContent = "💡 הצג רמז (הטריק)";
+    els.modalHintToggle.textContent = "הצג רמז";
 
     if (withAnswer) {
       els.modalSolutionBox.classList.remove("hidden");
-      els.modalSolutionToggle.textContent = "🙈 הסתר פתרון מלא";
+      els.modalSolutionToggle.textContent = "הסתר פתרון מלא";
     } else {
       els.modalSolutionBox.classList.add("hidden");
-      els.modalSolutionToggle.textContent = "✅ הצג פתרון מלא";
+      els.modalSolutionToggle.textContent = "הצג פתרון מלא";
     }
 
     updateModalStatusButtons();
@@ -664,6 +720,7 @@
     els.modal.classList.remove("hidden");
 
     renderMath(els.modal);
+    els.modal.querySelector(".modal-body").scrollTop = 0;
     navigate();
   }
 
@@ -685,7 +742,11 @@
   }
 
   function switchTab(tabId) {
-    document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabId));
+    document.querySelectorAll(".tab-btn").forEach(b => {
+      const active = b.dataset.tab === tabId;
+      b.classList.toggle("active", active);
+      b.setAttribute("aria-selected", String(active));
+    });
     document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === tabId));
     if (tabId === "tricksTab") tree.refresh();
   }
@@ -848,7 +909,8 @@
 
   els.themeToggleBtn.addEventListener("click", () => {
     state.theme = state.theme === "dark" ? "light" : "dark";
-    saveState();
+    state.pendingTheme = true;
+    saveState("theme");
     applyTheme();
   });
 
@@ -1050,14 +1112,14 @@
     if (hBtn) {
       const box = document.getElementById(`genHint-${hBtn.dataset.genHint}`);
       const isHidden = box.classList.toggle("hidden");
-      hBtn.textContent = isHidden ? "💡 הצג רמז (הטריק)" : "🙈 הסתר רמז";
+      hBtn.textContent = isHidden ? "הצג רמז" : "הסתר רמז";
       return;
     }
     const sBtn = e.target.closest("[data-gen-sol]");
     if (sBtn) {
       const box = document.getElementById(`genSol-${sBtn.dataset.genSol}`);
       const isHidden = box.classList.toggle("hidden");
-      sBtn.textContent = isHidden ? "✅ הצג פתרון מלא" : "🙈 הסתר פתרון מלא";
+      sBtn.textContent = isHidden ? "הצג פתרון מלא" : "הסתר פתרון מלא";
     }
   });
 
@@ -1071,7 +1133,7 @@
   });
   els.modalHintToggle.addEventListener("click", () => {
     const isHidden = els.modalHintBox.classList.toggle("hidden");
-    els.modalHintToggle.textContent = isHidden ? "💡 הצג רמז (הטריק)" : "🙈 הסתר רמז";
+    els.modalHintToggle.textContent = isHidden ? "הצג רמז" : "הסתר רמז";
     if (!isHidden && currentModalIndex >= 0) {
       const q = modalQuestions[currentModalIndex];
       els.modalTricksRow.innerHTML = `<div class="tricks-list">${q.tricks.map(tid => `<span class="trick-chip">${getTrickObj(tid).name}</span>`).join("")}</div>`;
@@ -1081,7 +1143,7 @@
   });
   els.modalSolutionToggle.addEventListener("click", () => {
     const isHidden = els.modalSolutionBox.classList.toggle("hidden");
-    els.modalSolutionToggle.textContent = isHidden ? "✅ הצג פתרון מלא" : "🙈 הסתר פתרון מלא";
+    els.modalSolutionToggle.textContent = isHidden ? "הצג פתרון מלא" : "הסתר פתרון מלא";
     navigate("replace");
   });
   els.modalSolveBtn.addEventListener("click", () => {

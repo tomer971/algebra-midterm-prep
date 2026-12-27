@@ -1,13 +1,14 @@
 // The app owns learner progress. The map derives its counters and checks from each snapshot.
 window.createSkillTree = function (
   host,
-  { taxonomy, getPool, setUnderstood, formatRichText: rich, renderMath, navigate },
+  { taxonomy, getPool, setUnderstood, formatRichText: rich, formatQuestion, renderMath, navigate },
 ) {
   const root = host.attachShadow({ mode: "open" });
   const mathCss = document.querySelector('link[href*="katex.min.css"]');
   if (mathCss) root.append(mathCss.cloneNode());
   const template = document.createElement("template");
-  template.innerHTML = `<link rel="stylesheet" href="skill-tree.css?v=2">
+  template.innerHTML = `<link rel="stylesheet" href="skill-tree.css?v=study1">
+<link rel="stylesheet" href="reading.css?v=1">
 <header>
  <div class="brand"><div id="logo"></div><div><h1>מפת הטריקים</h1><span>אלגברה 1מ׳ <i>·</i> <span id="scope">בוחן אמצע</span></span></div></div>
  <div class="controls"><div class="searchbox"><span data-icon="search"></span><input id="search" type="search" autocomplete="off" placeholder="חיפוש טריק…" aria-label="חיפוש טריק בכל הנושאים"><div id="results" hidden></div></div>
@@ -666,7 +667,7 @@ window.createSkillTree = function (
         " · " +
         esc(q.source) +
         '</div><div class="question">' +
-        rich(q.question) +
+        formatQuestion(q) +
         "</div>" +
         "<details><summary>רמז</summary><div>" +
         rich(q.hint) +

@@ -2,11 +2,11 @@
   box-sizing: border-box;
 }
 :host {
-  --ink: #172e47;
-  --mid: #52677c;
-  --muted: #64778b;
-  --green: #08756c;
-  --rule: #dce4eb;
+  --ink: var(--text);
+  --mid: var(--text-muted);
+  --muted: var(--text-muted);
+  --green: var(--primary);
+  --rule: var(--border);
   --rail: clamp(244px, 19.8vw, 312px);
   --hh: 84px;
 }
@@ -17,7 +17,7 @@
     Arial,
     sans-serif;
   color: var(--ink);
-  background: #f7f9fb;
+  background: var(--bg);
 }
 button,
 input,
@@ -71,7 +71,7 @@ header,
   align-items: center;
 }
 header {
-  background: #132b45;
+  background: var(--navy);
   height: var(--hh);
   gap: 32px;
   padding: 0 32px;
@@ -137,7 +137,7 @@ h1 {
   width: max(100%, 330px);
   max-height: 45vh;
   overflow: auto;
-  background: white;
+  background: var(--surface);
   color: var(--ink);
   border: 1px solid var(--rule);
   border-radius: 8px;
@@ -159,7 +159,7 @@ h1 {
   text-align: left;
 }
 #results button:hover {
-  background: #edf5fa;
+  background: var(--surface-2);
 }
 #results p {
   padding: 12px;
@@ -181,7 +181,7 @@ h1 {
   content: "";
   width: 13px;
   height: 13px;
-  background: white;
+  background: #fff;
   border-radius: 50%;
   display: block;
   transition: transform 0.18s;
@@ -202,7 +202,7 @@ h1 {
   display: grid;
   place-items: center;
   color: var(--mid);
-  background: white;
+  background: var(--surface);
 }
 
 #wide svg,
@@ -212,7 +212,7 @@ h1 {
 }
 #wide:hover,
 #close:hover {
-  background: #edf2f7;
+  background: var(--surface-2);
 }
 .canvas {
   display: grid;
@@ -220,7 +220,7 @@ h1 {
   min-height: calc(100svh - var(--hh) - var(--offset, 0px));
 }
 aside {
-  background: white;
+  background: var(--surface);
   border-left: 1px solid var(--rule);
 }
 .summary {
@@ -243,12 +243,12 @@ aside {
   width: 62px;
   aspect-ratio: 1;
   padding: 5px;
-  background: conic-gradient(var(--green) var(--progress), #e7eef1 0);
+  background: conic-gradient(var(--green) var(--progress), var(--track) 0);
 }
 #amount {
   display: grid;
   place-items: center;
-  background: white;
+  background: var(--surface);
   color: var(--ink);
   border-radius: 50%;
   width: 100%;
@@ -267,7 +267,7 @@ nav {
   padding: 0 13px;
 }
 .chapter {
-  color: #66798e;
+  color: var(--text-muted);
   position: relative;
   gap: 13px;
   width: 100%;
@@ -276,16 +276,16 @@ nav {
   border-radius: 7px;
 }
 .chapter:hover {
-  background: #f1f5f9;
+  background: var(--surface-2);
 }
 .chapter.active {
-  background: #e6f4f1;
+  background: var(--primary-soft);
   color: var(--green);
 }
 .chapter.active:after {
   position: absolute;
   content: "";
-  background: #158479;
+  background: var(--primary);
   width: 3px;
   inset: 11px 0 11px auto;
   border-radius: 3px;
@@ -319,14 +319,14 @@ nav {
 .ct i {
   font: normal 13px Arial;
   white-space: nowrap;
-  color: #586e82;
+  color: var(--text-muted);
 }
 .active i {
   color: var(--green);
 }
 .track {
   height: 3px;
-  background: #e7edf2;
+  background: var(--track);
   display: block;
   margin-top: 10px;
   border-radius: 2px;
@@ -338,7 +338,7 @@ nav {
   background: #7b96ae;
 }
 .active .track {
-  background: #c8e1de;
+  background: var(--track);
 }
 .active .track b {
   background: var(--green);
@@ -346,8 +346,8 @@ nav {
 #map {
   position: relative;
   min-width: 0;
-  background-color: #f6f8fa;
-  background-image: radial-gradient(#dbe3eb 0.82px, transparent 0.89px);
+  background-color: var(--bg);
+  background-image: radial-gradient(var(--dot) 0.82px, transparent 0.89px);
   background-size: 21px 21px;
 }
 .key,
@@ -372,14 +372,14 @@ nav {
   border-radius: 50%;
   width: 16px;
   height: 16px;
-  background: white;
-  border: 1.5px solid #9caec0;
+  background: var(--surface);
+  border: 1.5px solid var(--trunk);
   font: 700 12px Arial;
 }
 .key span:first-child b,
 .done .badge {
   background: var(--green);
-  color: white;
+  color: var(--on-primary);
   border-color: var(--green);
 }
 #wide {
@@ -399,16 +399,16 @@ nav {
   height: 100%;
   pointer-events: none;
   overflow: visible;
-  stroke: #aebecb;
+  stroke: var(--wire);
   stroke-width: 1.7;
   fill: none;
 }
 .lines .known {
-  stroke: #519e95;
+  stroke: var(--known);
   stroke-width: 2;
 }
 .lines .trunk {
-  stroke: #7791a9;
+  stroke: var(--trunk);
 }
 .lines .divider {
   stroke: var(--rule);
@@ -428,7 +428,7 @@ nav {
   gap: 12px;
   height: 54px;
   border-radius: 10px;
-  background: var(--ink);
+  background: var(--core);
   color: white;
   white-space: nowrap;
   font-size: 21px;
@@ -441,7 +441,7 @@ nav {
   color: #c2e1ed;
 }
 .heading {
-  color: #233d59;
+  color: var(--text);
   white-space: nowrap;
   font-weight: 700;
   font-size: var(--hs);
@@ -458,9 +458,9 @@ nav {
   width: var(--nw);
   height: var(--nh);
   border-radius: 11px;
-  background: white;
-  border: 1px solid #c1cfdb;
-  color: #18334f;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--text);
   box-shadow: 0 2px 4px #172d4610;
   user-select: none;
   touch-action: manipulation;
@@ -469,21 +469,21 @@ nav {
     box-shadow 0.16s;
 }
 .node.done {
-  color: #104f4b;
-  background: #e8f7f3;
-  border-color: #7bbab1;
+  color: var(--done-ink);
+  background: var(--success-soft);
+  border-color: var(--done-line);
 }
 .skillIcon {
   width: 29px;
   height: 29px;
   flex-shrink: 0;
-  color: #536e8a;
+  color: var(--text-muted);
 }
 .skillIcon svg {
   stroke-width: 1.75;
 }
 .done .skillIcon {
-  color: #10786e;
+  color: var(--primary);
 }
 .badge {
   position: absolute;
@@ -503,13 +503,13 @@ nav {
   font-weight: 700;
 }
 .node:is(:hover, :focus-visible, .selected) {
-  border-color: #486a91;
+  border-color: var(--link);
   box-shadow:
     0 0 0 2px #4b729329,
     0 4px 9px #1535520c;
 }
 .node.done:is(:hover, :focus-visible, .selected) {
-  border-color: #088173;
+  border-color: var(--primary);
   box-shadow: 0 0 0 2px #13816e29;
 }
 .guide {
@@ -557,8 +557,8 @@ dialog {
   max-width: min(554px, 94vw);
   width: 554px;
   max-height: 90dvh;
-  background: white;
-  border: 1px solid #dbe3ea;
+  background: var(--surface);
+  border: 1px solid var(--border);
   color: var(--ink);
   padding: 0;
   border-radius: 15px;
@@ -589,7 +589,7 @@ dialog::backdrop {
   font-size: 25px;
   line-height: 1.35;
   margin: 9px 0 21px;
-  color: #132b45;
+  color: var(--text);
 }
 .part {
   border-top: 1px solid var(--rule);
@@ -597,7 +597,7 @@ dialog::backdrop {
   line-height: 1.65;
   font-size: 16px;
   padding: 16px 0;
-  color: #304961;
+  color: var(--copy);
   overflow-x: auto;
 }
 .part h3 {
@@ -614,38 +614,19 @@ dialog::backdrop {
   height: 20px;
 }
 .part h3 svg {
-  color: #16867b;
+  color: var(--primary);
 }
 .part.caution {
-  background: #fff7e9;
+  background: var(--warn-soft);
   border: none;
-  border-right: 3px solid #d09c50;
+  border-right: 3px solid var(--gold);
   padding: 12px 16px;
   border-radius: 6px;
   margin: 3px 0 20px;
 }
 .part.caution h3,
 .part.caution svg {
-  color: #87571b;
-}
-.katex {
-  font-size: 1.075em;
-  direction: ltr;
-  unicode-bidi: isolate;
-  position: relative;
-  color: #162f46;
-}
-/* Let KaTeX wrap at operators while keeping each formula in LTR reading order. */
-:not(.katex-display) > .katex {
-  display: inline-block;
-  max-width: calc(100% - 0.6em);
-  white-space: normal;
-  text-align: left;
-  vertical-align: middle;
-}
-.katex-display {
-  overflow-x: auto;
-  overflow-y: hidden;
+  color: var(--warn);
 }
 .actions {
   display: grid;
@@ -657,35 +638,35 @@ dialog::backdrop {
   justify-content: center;
   gap: 9px;
   padding: 10px 7px;
-  border: 1px solid #bdcbd7;
-  background: white;
+  border: 1px solid var(--line);
+  background: var(--surface);
   border-radius: 7px;
   color: var(--ink);
   font-size: 15px;
   min-height: 43px;
 }
 .action:hover {
-  background: #f1f5f8;
+  background: var(--surface-2);
 }
 .action.primary {
   margin-top: 10px;
   width: 100%;
   font-weight: 700;
   background: var(--green);
-  color: white;
+  color: var(--on-primary);
   border-color: var(--green);
 }
 .action.primary:hover {
   filter: brightness(0.94);
 }
 .action.undo {
-  background: #e6f6f1;
+  background: var(--primary-soft);
   color: var(--green);
 }
 
 dialog details {
   padding: 10px 15px;
-  background: #f1f5f8;
+  background: var(--surface-2);
   margin: 10px 0;
   line-height: 1.7;
   border-radius: 6px;
@@ -973,7 +954,7 @@ dialog details div {
   display: block;
   position: relative;
   isolation: isolate;
-  color-scheme: light;
+  color-scheme: inherit;
 }
 :host(.wide) {
   position: fixed;
@@ -996,7 +977,7 @@ dialog details div {
 }
 #more button {
   font-size: 14px;
-  color: #245379;
+  color: var(--link);
   text-decoration: underline;
   text-underline-offset: 4px;
 }

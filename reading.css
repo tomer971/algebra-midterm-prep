@@ -1,0 +1,137 @@
+/* Shared by the main document and the technique map shadow root. */
+.gen-question-body,
+.question,
+.reveal-box,
+dialog details > div {
+  white-space: pre-line;
+  text-wrap: pretty;
+  font-size: 1.04rem;
+  line-height: 1.9;
+  color: var(--copy);
+}
+.gen-question-body,
+.question {
+  color: var(--text);
+  font-size: 1.08rem;
+}
+.question-parts {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.question-parts li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--border);
+}
+.question-parts.choices li {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 14px;
+}
+.part-key {
+  display: inline-grid;
+  place-items: center;
+  min-width: 28px;
+  height: 28px;
+  padding-inline: 4px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 0.94rem;
+  font-weight: 700;
+  border-radius: 7px;
+}
+.katex,
+.katex-display {
+  direction: ltr;
+  unicode-bidi: isolate;
+  color: inherit;
+}
+.katex {
+  position: relative;
+  font-size: 1.07em;
+}
+.katex-display {
+  margin: 0.5em 0;
+  padding: 0.28em 0;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+.katex-display > .katex {
+  display: block;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.7;
+  min-width: min-content;
+}
+.katex-display > .katex > .katex-html {
+  text-align: inherit;
+}
+:not(.katex-display) > .katex {
+  display: inline-block;
+  max-width: calc(100% - 0.35em);
+  white-space: normal;
+  text-align: left;
+  vertical-align: middle;
+  line-height: 1.55;
+}
+.katex .base {
+  white-space: nowrap;
+}
+.katex-display .base {
+  max-width: none;
+}
+.katex .katex-html {
+  white-space: normal;
+}
+.katex .base .katex-html {
+  white-space: nowrap;
+}
+/* Keep indivisible arrays in one LTR scroll area, never scroll the Hebrew prompt. */
+:not(.katex-display) > .katex,
+.katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: var(--primary) var(--track);
+}
+:not(.katex-display) > .katex {
+  padding-block: 0.25em;
+  margin-block: -0.25em;
+}
+.katex .katex-html {
+  min-width: min-content;
+}
+.question-parts li > div {
+  min-width: 0;
+}
+@media (max-width: 600px) {
+  .question-parts li {
+    gap: 8px;
+  }
+  .question-parts.choices li {
+    padding: 9px 10px;
+  }
+  .gen-question-body,
+  .question,
+  .reveal-box,
+  dialog details > div {
+    font-size: 1rem;
+  }
+  .katex {
+    font-size: 1.02em;
+  }
+  .katex:has(.mtable) {
+    font-size: 0.94em;
+  }
+  .katex .mtable .arraycolsep {
+    width: 0.28em !important;
+  }
+}
