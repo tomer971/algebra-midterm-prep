@@ -71,7 +71,7 @@ window.ALGEBRA_QUESTIONS = (window.ALGEBRA_QUESTIONS || []).concat([
     summary: "מציאת $n,m$ מינימליים כך ש-$w^n$ ממשי ו-$w^m$ מדומה טהור",
     question: "יהי $w = 2^{10}(-1+i)$.\n(i) מהו השלם החיובי המינימלי $n$ עבורו $w^n$ מספר ממשי?\n(ii) מהו השלם החיובי המינימלי $m$ עבורו $w^m$ מדומה טהור?",
     hint: "הארגומנט של $-1+i$ הוא $135^\\circ$. בדוק מתי $135^\\circ \\cdot n$ כפולה של $180^\\circ$ ומתי הוא $90^\\circ + 180^\\circ k$.",
-    solution: "נכתוב $w = 2^{10}\\sqrt{2}\\operatorname{cis}(135^\\circ)$, לכן $\\arg(w^k) = 135^\\circ k$.\n(i) $w^n$ ממשי $\\iff 180^\\circ \\mid 135^\\circ n \\iff 4 \\mid 3n \\iff 4 \\mid n$. השלם החיובי המינימלי הוא **$n = 4$** (אז הזווית $540^\\circ \\equiv 180^\\circ$).\n(ii) $w^m$ מדומה טהור $\\iff 135^\\circ m = 90^\\circ + 180^\\circ k \\iff 3m = 2 + 4k$. עבור $m=2$ מקבלים $135^\\circ \\cdot 2 = 270^\\circ$, ולכן השלם החיובי המינימלי הוא **$m = 2$**."
+    solution: "נכתוב $w = 2^{10}\\sqrt{2}\\operatorname{cis}(135^\\circ)$, לכן $\\arg(w^k) = 135^\\circ k$.\n(i) $w^n$ ממשי אם ורק אם $180^\\circ \\mid 135^\\circ n \\iff 4 \\mid 3n \\iff 4 \\mid n$. השלם החיובי המינימלי הוא **$n = 4$** (אז הזווית $540^\\circ \\equiv 180^\\circ$).\n(ii) $w^m$ מדומה טהור אם ורק אם $135^\\circ m = 90^\\circ + 180^\\circ k \\iff 3m = 2 + 4k$. עבור $m=2$ מקבלים $135^\\circ \\cdot 2 = 270^\\circ$, ולכן השלם החיובי המינימלי הוא **$m = 2$**."
   },
   {
     id: "ch1-3c",
@@ -80,7 +80,7 @@ window.ALGEBRA_QUESTIONS = (window.ALGEBRA_QUESTIONS || []).concat([
     type: "complex_poly",
     subtype: "c_conj_real_imag",
     tricks: ["conj_criterion"],
-    summary: "הוכחה ש-$\\frac{z+2}{z-2}$ ממשי $\\iff z$ ממשי",
+    summary: "הוכחה ש-$\\frac{z+2}{z-2}$ ממשי אם ורק אם $z$ ממשי",
     question: "יהא $z$ מספר מרוכב שונה מ-$2$. הוכח כי המספר $\\frac{z+2}{z-2}$ הוא ממשי אם ורק אם המספר $z$ הוא ממשי.",
     hint: "השווה $\\overline{\\left(\\frac{z+2}{z-2}\\right)} = \\frac{z+2}{z-2}$, כפול בהצלבה וצמצם.",
     solution: "המספר $\\frac{z+2}{z-2}$ ממשי אם ורק אם הוא שווה לצמוד שלו:\n$$\\frac{\\bar{z}+2}{\\bar{z}-2} = \\frac{z+2}{z-2}$$\nנכפול בהצלבה (מותר כי $z\\neq 2$ ולכן $\\bar{z}\\neq 2$):\n$$(\\bar{z}+2)(z-2) = (z+2)(\\bar{z}-2)$$\n$$z\\bar{z} - 2\\bar{z} + 2z - 4 = z\\bar{z} - 2z + 2\\bar{z} - 4$$\n$$4z = 4\\bar{z} \\iff z = \\bar{z} \\iff z \\in \\mathbb{R}$$"
@@ -201,7 +201,7 @@ window.ALGEBRA_QUESTIONS = (window.ALGEBRA_QUESTIONS || []).concat([
     subtype: "c_polar_roots",
     tricks: ["polar_demoivre", "nth_roots_arg"],
     summary: "פתרון $z^3 = z_1 / z_2$ בהצגה קוטבית",
-    question: "יהיו $z_2 = \\cos 135^\\circ + i\\sin 135^\\circ$ ו-$z_1 = 4\\sqrt{2} - 4\\sqrt{2}i$. מצא את כל המספרים המרוכבים $z$ המקיימים $z^3 = \\frac{z_1}{z_2}$.",
+    question: "יהיו\n$$z_2 = \\cos 135^\\circ + i\\sin 135^\\circ$$\n$$z_1 = 4\\sqrt{2} - 4\\sqrt{2}i$$\nמצא את כל המספרים המרוכבים $z$ המקיימים $z^3 = \\frac{z_1}{z_2}$.",
     hint: "$z_1 = 8\\operatorname{cis}(315^\\circ)$. חלק את $z_1$ ב-$z_2$ והוצא שורש שלישי.",
     solution: "נמיר את $z_1$ להצגה קוטבית: $|z_1| = \\sqrt{32+32} = 8$, וזוויתו ברביע רביעי היא $315^\\circ$, כלומר $z_1 = 8\\operatorname{cis}315^\\circ$.\nנחלק:\n$$z^3 = \\frac{8\\operatorname{cis}315^\\circ}{1\\cdot\\operatorname{cis}135^\\circ} = 8\\operatorname{cis}(180^\\circ)$$\nנוציא שורש שלישי:\n$$z_k = 2\\operatorname{cis}\\left(\\frac{180^\\circ + 360^\\circ k}{3}\\right) = 2\\operatorname{cis}(60^\\circ + 120^\\circ k), \\quad k=0,1,2$$\nהפתרונות: $2\\operatorname{cis}60^\\circ = 1+\\sqrt{3}i$, $2\\operatorname{cis}180^\\circ = -2$, $2\\operatorname{cis}300^\\circ = 1-\\sqrt{3}i$."
   },
@@ -297,7 +297,7 @@ window.ALGEBRA_QUESTIONS = (window.ALGEBRA_QUESTIONS || []).concat([
     subtype: "c_polar_roots",
     tricks: ["nth_roots_arg"],
     summary: "מודול, ארגומנטים ומספר ערכים של $z_1^{1/3} \\cdot z_2^{1/2}$",
-    question: "נתונים $z_1 = 8(\\cos 60^\\circ + i\\sin 60^\\circ)$ ו-$z_2 = 9(\\cos 45^\\circ + i\\sin 45^\\circ)$. מצא את:\nא. הערך של $|z_1^{1/3} \\cdot z_2^{1/2}|$.\nב. כל הארגומנטים של $z_1^{1/3} \\cdot z_2^{1/2}$ בין $0^\\circ$ ל-$360^\\circ$.\nג. מספר הערכים שיש לביטוי $z_1^{1/3} \\cdot z_2^{1/2}$.",
+    question: "נתונים\n$$z_1 = 8(\\cos 60^\\circ + i\\sin 60^\\circ)$$\n$$z_2 = 9(\\cos 45^\\circ + i\\sin 45^\\circ)$$\nמצא את:\nא. הערך של $|z_1^{1/3} \\cdot z_2^{1/2}|$.\nב. כל הארגומנטים של $z_1^{1/3} \\cdot z_2^{1/2}$ בין $0^\\circ$ ל-$360^\\circ$.\nג. מספר הערכים שיש לביטוי $z_1^{1/3} \\cdot z_2^{1/2}$.",
     hint: "מצא את 3 הארגומנטים של $z_1^{1/3}$ ואת 2 הארגומנטים של $z_2^{1/2}$, וחבר את כל הזוגות.",
     solution: "א. $|z_1^{1/3} \\cdot z_2^{1/2}| = 8^{1/3} \\cdot 9^{1/2} = 2 \\cdot 3 = 6$.\nב. ארגומנטים של $z_1^{1/3}$: $\\frac{60^\\circ + 360^\\circ k}{3} = 20^\\circ, 140^\\circ, 260^\\circ$.\nארגומנטים של $z_2^{1/2}$: $\\frac{45^\\circ + 360^\\circ m}{2} = 22.5^\\circ, 202.5^\\circ$.\nנחבר את כל $3\\times 2 = 6$ הזוגות (מודולו $360^\\circ$):\n• $20^\\circ + 22.5^\\circ = 42.5^\\circ$\n• $140^\\circ + 22.5^\\circ = 162.5^\\circ$\n• $260^\\circ + 22.5^\\circ = 282.5^\\circ$\n• $20^\\circ + 202.5^\\circ = 222.5^\\circ$\n• $140^\\circ + 202.5^\\circ = 342.5^\\circ$\n• $260^\\circ + 202.5^\\circ = 462.5^\\circ \\equiv 102.5^\\circ$\nבסדר עולה: $42.5^\\circ, 102.5^\\circ, 162.5^\\circ, 222.5^\\circ, 282.5^\\circ, 342.5^\\circ$.\nג. כל 6 הארגומנטים שונים, לכן יש בדיוק **6 ערכים שונים**."
   },
@@ -309,7 +309,7 @@ window.ALGEBRA_QUESTIONS = (window.ALGEBRA_QUESTIONS || []).concat([
     subtype: "c_polar_roots",
     tricks: ["polar_demoivre", "nth_roots_arg"],
     summary: "פעולות קוטביות על $z_1=2\\operatorname{cis}48^\\circ, z_2=3\\operatorname{cis}12^\\circ$",
-    question: "נתונים $z_1 = 2(\\cos 48^\\circ + i\\sin 48^\\circ)$ ו-$z_2 = 3(\\cos 12^\\circ + i\\sin 12^\\circ)$. חשב:\nא. $|z_1 \\cdot z_2|$\nב. ארגומנט של $\\frac{z_1}{z_2}$\nג. החלק הממשי של $z_1 \\cdot z_2$\nד. שלושה ארגומנטים שונים של $z_2^{1/3}$ בתחום שבין $0^\\circ$ ל-$360^\\circ$.",
+    question: "נתונים\n$$z_1 = 2(\\cos 48^\\circ + i\\sin 48^\\circ)$$\n$$z_2 = 3(\\cos 12^\\circ + i\\sin 12^\\circ)$$\nחשב:\nא. $|z_1 \\cdot z_2|$\nב. ארגומנט של $\\frac{z_1}{z_2}$\nג. החלק הממשי של $z_1 \\cdot z_2$\nד. שלושה ארגומנטים שונים של $z_2^{1/3}$ בתחום שבין $0^\\circ$ ל-$360^\\circ$.",
     hint: "בכפל מכפילים מודולים ומחברים זוויות; בחילוק מחסירים זוויות; שים לב ש-$48^\\circ + 12^\\circ = 60^\\circ$.",
     solution: "א. $|z_1 \\cdot z_2| = 2 \\cdot 3 = 6$.\nב. $\\arg\\left(\\frac{z_1}{z_2}\\right) = 48^\\circ - 12^\\circ = 36^\\circ$.\nג. $z_1 \\cdot z_2 = 6\\operatorname{cis}(48^\\circ + 12^\\circ) = 6\\operatorname{cis}(60^\\circ)$, לכן $\\operatorname{Re}(z_1 z_2) = 6\\cos 60^\\circ = 6 \\cdot \\frac{1}{2} = 3$.\nד. ארגומנטים של $z_2^{1/3}$: $\\frac{12^\\circ + 360^\\circ k}{3} = 4^\\circ + 120^\\circ k$, כלומר **$4^\\circ, 124^\\circ, 244^\\circ$**."
   },
@@ -393,9 +393,9 @@ window.ALGEBRA_QUESTIONS = (window.ALGEBRA_QUESTIONS || []).concat([
     subtype: "c_polar_roots",
     tricks: ["polar_demoivre", "nth_roots_arg"],
     summary: "מערכת משוואות קוטביות ברביע ראשון וחישוב שורש שלישי",
-    question: "יהיו $z_1, z_2$ שני מספרים מרוכבים ברביע הראשון המקיימים:\n$$z_1 \\cdot z_2 = 8(\\cos 140^\\circ + i\\sin 140^\\circ), \\qquad \\frac{\\bar{z}_1}{z_2^2} = \\frac{27}{64}(\\cos 145^\\circ + i\\sin 145^\\circ)$$\nא. חשב את הארגומנטים של $z_1$ ו-$z_2$ בין $0^\\circ$ ל-$360^\\circ$.\nב. חשב את המודול של $\\sqrt[3]{z_1(\\cos 115^\\circ + i\\sin 115^\\circ)}$.\nג. מצא את כל הארגומנטים של $\\sqrt[3]{z_1(\\cos 115^\\circ + i\\sin 115^\\circ)}$ בין $0^\\circ$ ל-$360^\\circ$.",
+    question: "יהיו $z_1, z_2$ שני מספרים מרוכבים ברביע הראשון המקיימים:\n$$z_1 \\cdot z_2 = 8(\\cos 140^\\circ + i\\sin 140^\\circ)$$\n$$\\frac{\\bar{z}_1}{z_2^2} = \\frac{27}{64}(\\cos 145^\\circ + i\\sin 145^\\circ)$$\nא. חשב את הארגומנטים של $z_1$ ו-$z_2$ בין $0^\\circ$ ל-$360^\\circ$.\nב. חשב את המודול של $\\sqrt[3]{z_1(\\cos 115^\\circ + i\\sin 115^\\circ)}$.\nג. מצא את כל הארגומנטים של $\\sqrt[3]{z_1(\\cos 115^\\circ + i\\sin 115^\\circ)}$ בין $0^\\circ$ ל-$360^\\circ$.",
     hint: "סמן $z_1 = r_1\\operatorname{cis}\\theta_1, z_2 = r_2\\operatorname{cis}\\theta_2$ עם $0^\\circ < \\theta_1, \\theta_2 < 90^\\circ$. זכור ש-$\\arg(\\bar{z}_1) = -\\theta_1$!",
-    solution: "נסמן $z_1 = r_1\\operatorname{cis}\\theta_1, z_2 = r_2\\operatorname{cis}\\theta_2$ ($0^\\circ < \\theta_1, \\theta_2 < 90^\\circ$).\nא. מהמשוואה הראשונה: $\\theta_1 + \\theta_2 = 140^\\circ$ (כי הסכום בין $0^\\circ$ ל-$180^\\circ$).\nמהמשוואה השנייה: $-\\theta_1 - 2\\theta_2 \\equiv 145^\\circ \\pmod{360^\\circ}$. מאחר ש-$-270^\\circ < -\\theta_1 - 2\\theta_2 < 0^\\circ$, הערך היחיד המתאים הוא $-\\theta_1 - 2\\theta_2 = 145^\\circ - 360^\\circ = -215^\\circ$, כלומר $\\theta_1 + 2\\theta_2 = 215^\\circ$.\nנחסיר את המשוואות: $\\theta_2 = 215^\\circ - 140^\\circ = 75^\\circ$, ולכן $\\theta_1 = 65^\\circ$ (שניהם ברביע הראשון!).\nב. מהמודולים: $r_1 r_2 = 8$ ו-$\\frac{r_1}{r_2^2} = \\frac{27}{64}$. נכפול את הראשונה בריבוע בשנייה: $r_1^3 = 64 \\cdot \\frac{27}{64} = 27 \\implies r_1 = 3$.\nלכן המודול של $\\sqrt[3]{z_1 \\operatorname{cis}115^\\circ}$ הוא **$\\sqrt[3]{3}$**.\nג. הארגומנט של $z_1 \\operatorname{cis}115^\\circ$ הוא $65^\\circ + 115^\\circ = 180^\\circ$.\nהשורש השלישי נותן ארגומנטים: $\\frac{180^\\circ + 360^\\circ k}{3} =$ **$60^\\circ, 180^\\circ, 300^\\circ$**."
+    solution: "נסמן $z_1 = r_1\\operatorname{cis}\\theta_1, z_2 = r_2\\operatorname{cis}\\theta_2$ ($0^\\circ < \\theta_1, \\theta_2 < 90^\\circ$).\nא. מהמשוואה הראשונה: $\\theta_1 + \\theta_2 = 140^\\circ$ (כי הסכום בין $0^\\circ$ ל-$180^\\circ$).\nמהמשוואה השנייה: $-\\theta_1 - 2\\theta_2 \\equiv 145^\\circ \\pmod{360^\\circ}$. מאחר ש-$-270^\\circ < -\\theta_1 - 2\\theta_2 < 0^\\circ$, הערך היחיד המתאים הוא $-\\theta_1 - 2\\theta_2 = 145^\\circ - 360^\\circ = -215^\\circ$, כלומר $\\theta_1 + 2\\theta_2 = 215^\\circ$.\nנחסיר את המשוואות: $\\theta_2 = 215^\\circ - 140^\\circ = 75^\\circ$, ולכן $\\theta_1 = 65^\\circ$ (שניהם ברביע הראשון!).\nב. מהמודולים: $r_1 r_2 = 8$ ו-$\\frac{r_1}{r_2^2} = \\frac{27}{64}$. נכפול את הראשונה בריבוע בשנייה: $r_1^3 = 64 \\cdot \\frac{27}{64} = 27 \\implies r_1 = 3$.\nלכן המודול של $\\sqrt[3]{z_1 \\operatorname{cis}115^\\circ}$ הוא **$\\sqrt[3]{3}$**.\nג. הארגומנט של $z_1 \\operatorname{cis}115^\\circ$ הוא $65^\\circ + 115^\\circ = 180^\\circ$.\nהשורש השלישי נותן ארגומנטים: עבור $k=0,1,2$ הערכים של $\\frac{180^\\circ + 360^\\circ k}{3}$ הם **$60^\\circ, 180^\\circ, 300^\\circ$** בהתאמה."
   },
   {
     id: "ch1-18",
@@ -433,7 +433,7 @@ window.ALGEBRA_QUESTIONS = (window.ALGEBRA_QUESTIONS || []).concat([
     summary: "הוכחה ש-$AA^T=0 \\implies A=0$ מעל $\\mathbb{R}$, והפרכה מעל $\\mathbb{C}$",
     question: "תהי $A$ מטריצה ממשית כך ש-$AA^T = 0$. יש להוכיח ש-$A = 0$. האם טענה זו נכונה גם עבור מטריצות מרוכבות? נמק את תשובתך.",
     hint: "הסתכל על האיבר ה-$(i,i)$ של $AA^T$ (סכום ריבועי שורה $i$). מעל $\\mathbb{C}$ נסה $1$ ו-$i$!",
-    solution: "מעל $\\mathbb{R}$: האיבר במקום $(i,i)$ של המטריצה $AA^T$ הוא:\n$$(AA^T)_{ii} = \\sum_{j=1}^n a_{ij}(A^T)_{ji} = \\sum_{j=1}^n a_{ij}^2 = 0$$\nמאחר ש-$a_{ij} \\in \\mathbb{R}$, כל מחובר אי-שלילי, ולכן סכום ריבועים שווה 0 $\\iff a_{ij} = 0$ לכל $i,j$. מכאן $A = 0$.\n\nמעל $\\mathbb{C}$: **הטענה לא נכונה!**\nדוגמה נגדית: $A = \\begin{pmatrix}1 & i\\\\0 & 0\\end{pmatrix} \\neq 0$, אך:\n$$AA^T = \\begin{pmatrix}1 & i\\\\0 & 0\\end{pmatrix}\\begin{pmatrix}1 & 0\\\\i & 0\\end{pmatrix} = \\begin{pmatrix}1+i^2 & 0\\\\0 & 0\\end{pmatrix} = \\begin{pmatrix}0 & 0\\\\0 & 0\\end{pmatrix}$$"
+    solution: "מעל $\\mathbb{R}$: האיבר במקום $(i,i)$ של המטריצה $AA^T$ הוא:\n$$(AA^T)_{ii} = \\sum_{j=1}^n a_{ij}(A^T)_{ji} = \\sum_{j=1}^n a_{ij}^2 = 0$$\nמאחר ש-$a_{ij} \\in \\mathbb{R}$, כל מחובר אי-שלילי, ולכן סכום ריבועים שווה 0 אם ורק אם $a_{ij} = 0$ לכל $i,j$. מכאן $A = 0$.\n\nמעל $\\mathbb{C}$: **הטענה לא נכונה!**\nדוגמה נגדית: $A = \\begin{pmatrix}1 & i\\\\0 & 0\\end{pmatrix} \\neq 0$, אך:\n$$AA^T = \\begin{pmatrix}1 & i\\\\0 & 0\\end{pmatrix}\\begin{pmatrix}1 & 0\\\\i & 0\\end{pmatrix} = \\begin{pmatrix}1+i^2 & 0\\\\0 & 0\\end{pmatrix} = \\begin{pmatrix}0 & 0\\\\0 & 0\\end{pmatrix}$$"
   },
   {
     id: "ch2-3",

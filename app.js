@@ -311,7 +311,16 @@
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
-      .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+      .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+      // Wrap the Hebrew prefix and punctuation with their inline formula.
+      // Display equations stay independent blocks. KaTeX controls the LTR interior.
+      .replace(/\$\$[^$]+\$\$|([א-ת]{1,3}[-־]|\()?\$[^$]+\$([),.:;?!]*)/gu,
+        (run, prefix, suffix) => prefix || suffix ? '<span class="math-run">' + run + '</span>' : run);
+  }
+
+  function formatExplanation(text) {
+    return formatRichText(text).replace(/(^|\n|\$\$[^$]+\$\$)([א-ט]|[1-9]\d?)\. +/gu,
+      (_, start, label) => start + '<span class="step-key">' + label + '</span> ');
   }
 
   // Keep descriptions of multiple-choice questions neutral until the solution is opened.
@@ -555,7 +564,7 @@
   }
 
   const tree = window.createSkillTree(els.tricksMapContainer, {
-    taxonomy: TAX, getPool: getActivePool, setUnderstood: setTrickUnderstood, formatRichText, formatQuestion, renderMath, navigate
+    taxonomy: TAX, getPool: getActivePool, setUnderstood: setTrickUnderstood, formatRichText, formatQuestion, formatExplanation, renderMath, navigate
   });
 
   function renderTricksMap() {
@@ -663,10 +672,10 @@
             <button type="button" class="btn btn-primary" data-gen-sol="${idx}">${showAnswerInitially ? "הסתר פתרון מלא" : "הצג פתרון מלא"}</button>
           </div>
           <div class="reveal-box hint-box hidden" id="genHint-${idx}">
-            <strong>רמז (טריק: ${q.tricks.map(tid => getTrickObj(tid).name).join(" + ")}):</strong>\n${formatRichText(q.hint)}
+            <strong>רמז (טריק: ${q.tricks.map(tid => getTrickObj(tid).name).join(" + ")}):</strong>\n${formatExplanation(q.hint)}
           </div>
           <div class="reveal-box solution-box ${showAnswerInitially ? "" : "hidden"}" id="genSol-${idx}">
-            <strong>פתרון מלא:</strong>\n${formatRichText(q.solution)}
+            <strong>פתרון מלא:</strong>\n${formatExplanation(q.solution)}
           </div>
         </div>
       `;
@@ -700,8 +709,8 @@
     }
 
     els.modalQuestion.innerHTML = formatQuestion(q);
-    els.modalHintBox.innerHTML = `<strong>רמז (טריקים: ${q.tricks.map(tid => getTrickObj(tid).name).join(" + ")}):</strong>\n${formatRichText(q.hint)}`;
-    els.modalSolutionBox.innerHTML = `<strong>פתרון מלא:</strong>\n${formatRichText(q.solution)}`;
+    els.modalHintBox.innerHTML = `<strong>רמז (טריקים: ${q.tricks.map(tid => getTrickObj(tid).name).join(" + ")}):</strong>\n${formatExplanation(q.hint)}`;
+    els.modalSolutionBox.innerHTML = `<strong>פתרון מלא:</strong>\n${formatExplanation(q.solution)}`;
 
     els.modalHintBox.classList.add("hidden");
     els.modalHintToggle.textContent = "הצג רמז";
@@ -1177,9 +1186,16 @@
   renderTable();
   renderTricksMap();
   renderGeneratorChecklist();
-  if (new URLSearchParams(location.search).get("tab") === "tricks") switchTab("tricksTab");
-  if (history.state?.algebra) restoreScreen(history.state.algebra);
-  else navigate("replace");
+  if (history.state?.algebra) {
+    restoreScreen(history.state.algebra);
+  } else {
+    const params = new URLSearchParams(location.search);
+    const questionIndex = filteredQuestions.findIndex(q => q.id === params.get("question"));
+    if (questionIndex < 0 && params.get("tab") === "tricks") switchTab("tricksTab");
+    navigate("replace");
+    // Keep the table as the first history entry when opening a shared question.
+    if (questionIndex >= 0) queueMicrotask(() => openModal(questionIndex, false));
+  }
 
   // Auth modal & Supabase session management
   function setAuthMode(mode) {

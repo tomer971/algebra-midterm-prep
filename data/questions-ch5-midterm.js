@@ -10,8 +10,8 @@ window.ALGEBRA_QUESTIONS = (window.ALGEBRA_QUESTIONS || []).concat([
     tricks: ["row_equiv_rref"],
     summary: "תנאים על $a,b,c$ כדי ש-$A = \\begin{pmatrix}1&1&1\\\\1&1&1\\\\a&b&c\\end{pmatrix}$ שקולת שורות ל-$A^T$",
     question: "נתונה המטריצה $A = \\begin{pmatrix}1 & 1 & 1\\\\1 & 1 & 1\\\\a & b & c\\end{pmatrix}$. מהם התנאים על $a,b,c$ אשר עבורם המטריצה $A$ שקולת שורות למטריצה $A^T$?",
-    hint: "שקילות שורה $\\iff$ אותו מרחב שורה! בדוק בנפרד $a=b=c$ (דרגה 1) ומקרה $a,b,c$ לא כולם שווים (דרגה 2).",
-    solution: "נשים לב שמרחב השורות של $A$ הוא $\\operatorname{Sp}\\{(1,1,1), (a,b,c)\\}$, ומרחב השורות של $A^T = \\begin{pmatrix}1&1&a\\\\1&1&b\\\\1&1&c\\end{pmatrix}$ הוא $\\operatorname{Sp}\\{(1,1,a), (1,1,b), (1,1,c)\\}$.\n• **מקרה 1: $a = b = c$**: אז $\\operatorname{Row}(A) = \\operatorname{Sp}\\{(1,1,1)\\}$ ו-$\\operatorname{Row}(A^T) = \\operatorname{Sp}\\{(1,1,a)\\}$. הם שווים $\\iff a = 1$ (כלומר $a=b=c=1$).\n• **מקרה 2: $a,b,c$ לא כולם שווים**: אז ב-$A^T$ ניתן להחסיר שתי שורות שונות ולקבל $(0,0,1) \\in \\operatorname{Row}(A^T)$, ולכן $\\operatorname{Row}(A^T) = \\operatorname{Sp}\\{(1,1,0), (0,0,1)\\}$ (כל הווקטורים שבהם הרכיב ה-1 שווה ל-2).\nכדי ש-$\\operatorname{Row}(A) = \\operatorname{Row}(A^T)$, הווקטור $(a,b,c)$ חייב לקיים $a = b$ (ועם תנאי המקרה, $c \\neq a$).\n\n**סיכום התנאים**: $a = b$ ו-$c \\neq a$, **או** $a = b = c = 1$."
+    hint: "שקילות שורה אם ורק אם אותו מרחב שורה! בדוק בנפרד $a=b=c$ (דרגה 1) ומקרה $a,b,c$ לא כולם שווים (דרגה 2).",
+    solution: "נשים לב שמרחב השורות של $A$ הוא $\\operatorname{Sp}\\{(1,1,1), (a,b,c)\\}$, ומרחב השורות של $A^T = \\begin{pmatrix}1&1&a\\\\1&1&b\\\\1&1&c\\end{pmatrix}$ הוא $\\operatorname{Sp}\\{(1,1,a), (1,1,b), (1,1,c)\\}$.\n• **מקרה 1: $a = b = c$**: אז $\\operatorname{Row}(A) = \\operatorname{Sp}\\{(1,1,1)\\}$ ו-$\\operatorname{Row}(A^T) = \\operatorname{Sp}\\{(1,1,a)\\}$. הם שווים אם ורק אם $a = 1$ (כלומר $a=b=c=1$).\n• **מקרה 2: $a,b,c$ לא כולם שווים**: אז ב-$A^T$ ניתן להחסיר שתי שורות שונות ולקבל $(0,0,1) \\in \\operatorname{Row}(A^T)$, ולכן $\\operatorname{Row}(A^T) = \\operatorname{Sp}\\{(1,1,0), (0,0,1)\\}$ (כל הווקטורים שבהם הרכיב ה-1 שווה ל-2).\nכדי ש-$\\operatorname{Row}(A) = \\operatorname{Row}(A^T)$, הווקטור $(a,b,c)$ חייב לקיים $a = b$ (ועם תנאי המקרה, $c \\neq a$).\n\n**סיכום התנאים**: $a = b$ ו-$c \\neq a$, **או** $a = b = c = 1$."
   },
   {
     id: "ch5-2a",
@@ -23,7 +23,7 @@ window.ALGEBRA_QUESTIONS = (window.ALGEBRA_QUESTIONS || []).concat([
     summary: "מציאת $a$ כך ש-$(2,a,3) \\in \\operatorname{Sp}\\{(1,1,1),(1,1,0)\\}$",
     question: "יהי $W = \\operatorname{Sp}\\{(1,1,1), (1,1,0)\\}$ ויהי $v = (2, a, 3)$. עבור איזה ערך של $a$ מתקיים $v \\in W$?",
     hint: "כתוב $(2,a,3) = \\alpha(1,1,1) + \\beta(1,1,0)$ והשווה רכיבים.",
-    solution: "$v \\in W \\iff$ קיימים $\\alpha, \\beta \\in \\mathbb{R}$ כך ש-$(2, a, 3) = \\alpha(1,1,1) + \\beta(1,1,0) = (\\alpha+\\beta, \\alpha+\\beta, \\alpha)$.\nמהרכיבים הראשון והשני רואים מיד ש-$a = \\alpha + \\beta = 2$ (ואז $\\alpha = 3, \\beta = -1$). לכן **$a = 2$**."
+    solution: "$v \\in W$ אם ורק אם קיימים $\\alpha, \\beta \\in \\mathbb{R}$ כך ש-$(2, a, 3) = \\alpha(1,1,1) + \\beta(1,1,0) = (\\alpha+\\beta, \\alpha+\\beta, \\alpha)$.\nמהרכיבים הראשון והשני רואים מיד ש-$a = \\alpha + \\beta = 2$ (ואז $\\alpha = 3, \\beta = -1$). לכן **$a = 2$**."
   },
   {
     id: "ch5-2b",
@@ -33,7 +33,7 @@ window.ALGEBRA_QUESTIONS = (window.ALGEBRA_QUESTIONS || []).concat([
     subtype: "r_row_equiv",
     tricks: ["row_equiv_rref"],
     summary: "בדיקה אם שתי מטריצות $3\\times 3$ שקולות שורה",
-    question: "האם המטריצות $A = \\begin{pmatrix}1&2&4\\\\2&4&8\\\\1&1&1\\end{pmatrix}$ ו-$B = \\begin{pmatrix}1&2&4\\\\1&6&6\\\\0&0&1\\end{pmatrix}$ שקולות שורה? נמק!",
+    question: "האם המטריצות\n$$A = \\begin{pmatrix}1&2&4\\\\2&4&8\\\\1&1&1\\end{pmatrix}$$\n$$B = \\begin{pmatrix}1&2&4\\\\1&6&6\\\\0&0&1\\end{pmatrix}$$\nשקולות שורה? נמק!",
     hint: "דרג כל אחת לצורה מדורגת/קנונית (או בדוק קודם את הדרגה!).",
     solution: "**לא.** ב-$A$, שורה 2 היא כפולה של שורה 1 ($R_2 = 2R_1$), לכן $\\operatorname{rank}(A) = 2$.\nב-$B$, נדרג: $R_2 \\leftarrow R_2 - R_1$ נותן $(0, 4, 2)$, ו-$R_3 = (0,0,1)$, לכן $\\operatorname{rank}(B) = 3$.\nלמטריצות שקולות שורה חייבת להיות אותה דרגה, ולכן הן אינן שקולות שורה."
   },
@@ -80,7 +80,7 @@ window.ALGEBRA_QUESTIONS = (window.ALGEBRA_QUESTIONS || []).concat([
     type: "span_dep_row",
     subtype: "r_span_dep",
     tricks: ["a_at_dep_trick"],
-    summary: "הוכחה: $A$ ו-$A^T$ תלויות ליניארית מעל $\\mathbb{R} \\implies A$ סימטרית או אנטי-סימטרית",
+    summary: "אם $A$ ו־$A^T$ תלויות ליניארית מעל $\\mathbb{R}$, אז $A$ סימטרית או אנטי־סימטרית",
     question: "תהי $A$ מטריצה ריבועית ממשית. הוכח כי אם המטריצות $A$ ו-$A^T$ הן תלויות ליניארית מעל $\\mathbb{R}$, אז או ש-$A$ סימטרית או ש-$A$ אנטי-סימטרית.",
     hint: "טפל בנפרד ב-$A=0$. אחרת $A^T = \\lambda A$, שחלף שוב וקבל $\\lambda^2 = 1$!",
     solution: "אם $A = O$, אז $A$ גם סימטרית וגם אנטי-סימטרית.\nאם $A \\neq O$, מתלות ליניארית של $\\{A, A^T\\}$ קיימים $\\alpha, \\beta$ לא שניהם 0 כך ש-$\\alpha A + \\beta A^T = O$. לא ייתכן $\\beta = 0$ (כי אז $\\alpha A = O \\implies \\alpha = 0$), לכן נחלק ב-$\\beta$ ונקבל $A^T = \\lambda A$ עבור $\\lambda = -\\alpha/\\beta \\in \\mathbb{R}$.\nנשחלף את שני האגפים:\n$$A = (A^T)^T = (\\lambda A)^T = \\lambda A^T = \\lambda^2 A \\implies (\\lambda^2 - 1)A = O$$\nמאחר ש-$A \\neq O$, בהכרח $\\lambda^2 = 1$, כלומר $\\lambda = 1$ ($A$ סימטרית) או $\\lambda = -1$ ($A$ אנטי-סימטרית)."
@@ -104,10 +104,10 @@ window.ALGEBRA_QUESTIONS = (window.ALGEBRA_QUESTIONS || []).concat([
     type: "span_dep_row",
     subtype: "r_span_dep",
     tricks: ["lin_dep_def_span"],
-    summary: "נכון/לא נכון: $v_1,v_2,v_3$ תלויים $\\implies v_1+v_2, v_1+v_3, v_2+v_3$ תלויים",
+    summary: "נכון או לא נכון? אם $v_1,v_2,v_3$ תלויים ליניארית, אז גם $v_1+v_2,v_1+v_3,v_2+v_3$ תלויים ליניארית",
     question: "קבע אם נכון או לא: אם $v_1, v_2, v_3$ וקטורים תלויים ליניארית, אז $v_1+v_2, v_1+v_3, v_2+v_3$ תלויים ליניארית.",
     hint: "בטא את $v_1, v_2, v_3$ כצירוף של $u_1=v_1+v_2, u_2=v_1+v_3, u_3=v_2+v_3$ (מעל $\\mathbb{R}$), או הצב $\\alpha_1 v_1+\\alpha_2 v_2+\\alpha_3 v_3=0$!",
-    solution: "**נכון (מעל שדה ממאפיין $\\neq 2$, כגון $\\mathbb{R}$).**\nנתון $\\alpha_1 v_1 + \\alpha_2 v_2 + \\alpha_3 v_3 = 0$ עם מקדמים לא כולם 0. נשים לב ש:\n$$v_1 = \\frac{(v_1+v_2)+(v_1+v_3)-(v_2+v_3)}{2}$$\nובדומה ל-$v_2, v_3$. נציב ונקבל:\n$$\\frac{\\alpha_1+\\alpha_2-\\alpha_3}{2}(v_1+v_2) + \\frac{\\alpha_1-\\alpha_2+\\alpha_3}{2}(v_1+v_3) + \\frac{-\\alpha_1+\\alpha_2+\\alpha_3}{2}(v_2+v_3) = 0$$\nאם כל שלושת המקדמים היו 0, חיבור כל שניים מהם היה נותן $\\alpha_1=\\alpha_2=\\alpha_3=0$, בסתירה! לכן יש צירוף לא טריוויאלי והם תלויים ליניארית."
+    solution: "**נכון (מעל שדה שהמאפיין שלו שונה מ־$2$, כגון $\\mathbb{R}$).**\nנתון $\\alpha_1 v_1 + \\alpha_2 v_2 + \\alpha_3 v_3 = 0$ עם מקדמים לא כולם 0. נשים לב ש:\n$$v_1 = \\frac{(v_1+v_2)+(v_1+v_3)-(v_2+v_3)}{2}$$\nובדומה ל-$v_2, v_3$. נציב ונקבל:\n$$\\frac{\\alpha_1+\\alpha_2-\\alpha_3}{2}(v_1+v_2) + \\frac{\\alpha_1-\\alpha_2+\\alpha_3}{2}(v_1+v_3) + \\frac{-\\alpha_1+\\alpha_2+\\alpha_3}{2}(v_2+v_3) = 0$$\nאם כל שלושת המקדמים היו 0, חיבור כל שניים מהם היה נותן $\\alpha_1=\\alpha_2=\\alpha_3=0$, בסתירה! לכן יש צירוף לא טריוויאלי והם תלויים ליניארית."
   },
   {
     id: "ch5-6b",
@@ -116,7 +116,7 @@ window.ALGEBRA_QUESTIONS = (window.ALGEBRA_QUESTIONS || []).concat([
     type: "span_dep_row",
     subtype: "r_span_dep",
     tricks: ["lin_dep_def_span"],
-    summary: "נכון/לא נכון: $\\{v_1,\\dots,v_k\\}$ בת\"ל ו-$u\\notin\\operatorname{Sp}\\{v_1,\\dots,v_k\\} \\implies \\{v_1,\\dots,v_k,u\\}$ בת\"ל",
+    summary: "האם הוספת וקטור מחוץ למרחב הנפרש שומרת על אי־תלות ליניארית?",
     question: "קבע אם נכון או לא: אם $v_1,\\dots,v_k$ בלתי תלויים ליניארית ב-$V$ ו-$u\\in V$ שאינו ניתן להצגה כצירוף ליניארי שלהם, אז גם $\\{v_1,\\dots,v_k,u\\}$ בלתי תלויה ליניארית.",
     hint: "כתוב $\\alpha_1 v_1 + \\dots + \\alpha_k v_k + \\beta u = 0$ והראה שבהכרח $\\beta = 0$.",
     solution: "**נכון.** יהי $\\alpha_1 v_1 + \\dots + \\alpha_k v_k + \\beta u = 0$. אם $\\beta \\neq 0$ אז $u = -\\sum \\frac{\\alpha_i}{\\beta} v_i \\in \\operatorname{Sp}\\{v_1,\\dots,v_k\\}$ — סתירה! לכן $\\beta = 0$, ומאי-התלות של $\\{v_1,\\dots,v_k\\}$ נובע $\\alpha_1 = \\dots = \\alpha_k = 0$."
@@ -128,7 +128,7 @@ window.ALGEBRA_QUESTIONS = (window.ALGEBRA_QUESTIONS || []).concat([
     type: "span_dep_row",
     subtype: "r_span_dep",
     tricks: ["lin_dep_def_span"],
-    summary: "נכון/לא נכון: כל תת-קבוצה ממש של $S$ (בת 5 וקטורים) בת\"ל $\\implies S$ בת\"ל",
+    summary: "האם קבוצה של חמישה וקטורים בלתי תלויה ליניארית אם כל תת־קבוצה ממש שלה בלתי תלויה ליניארית?",
     question: "קבע אם נכון או לא: אם $S = \\{v_1,v_2,v_3,v_4,v_5\\}$ קבוצה בת 5 וקטורים כך שכל תת-קבוצה $T \\neq S$ היא בת\"ל, אז גם $S$ בת\"ל.",
     hint: "קח ב-$\\mathbb{R}^4$ את 4 וקטורי הבסיס הסטנדרטי + סכומם $(1,1,1,1)$!",
     solution: "**לא נכון.** דוגמה נגדית ב-$\\mathbb{R}^4$: $v_1=e_1, v_2=e_2, v_3=e_3, v_4=e_4, v_5=(1,1,1,1)$. כל 4 מתוכם בלתי תלויים ליניארית, אך $S$ תלויה כי $v_5 = v_1+v_2+v_3+v_4$."
@@ -140,9 +140,9 @@ window.ALGEBRA_QUESTIONS = (window.ALGEBRA_QUESTIONS || []).concat([
     type: "span_dep_row",
     subtype: "r_row_equiv",
     tricks: ["row_equiv_rref"],
-    summary: "נכון/לא נכון: $AB=0$ ו-$C$ שקולת שורות ל-$A \\implies \\exists D\\neq 0$ כך ש-$CD=0$",
+    summary: "אם $AB=0$ והמטריצה $C$ שקולת שורות ל־$A$, האם קיימת מטריצה $D\\neq 0$ כך ש־$CD=0$?",
     question: "קבע אם נכון או לא: תהיינה $A,B$ מטריצות ממשיות שונות מאפס המקיימות $AB=0$. תהי $C$ שקולת שורות ל-$A$. אזי קיימת מטריצה $D\\neq 0$ כך ש-$CD=0$.",
-    hint: "$C$ שקולת שורות ל-$A \\iff$ לכל $x$, $Ax=0 \\iff Cx=0$! קח $D = B$!",
+    hint: "אם $C$ שקולת שורות ל־$A$, אז לכל $x$ מתקיים $Ax=0 \\iff Cx=0$. נסו לבחור $D=B$.",
     solution: "**נכון!** $C$ שקולת שורות ל-$A$, לכן כל שורה של $C$ היא צירוף ליניארי של שורות $A$ (או: $C = EA$ עבור $E$ הפיכה). לכן $CB = (EA)B = E(AB) = E\\cdot 0 = 0$. נבחר $D = B \\neq 0$ ונקבל $CD = 0$."
   },
   {
@@ -152,7 +152,7 @@ window.ALGEBRA_QUESTIONS = (window.ALGEBRA_QUESTIONS || []).concat([
     type: "span_dep_row",
     subtype: "r_span_dep",
     tricks: ["lin_dep_def_span"],
-    summary: "נכון/לא נכון: $u,v,w$ תלויים $\\implies \\operatorname{Sp}\\{u,v\\} = \\operatorname{Sp}\\{u,w\\}$",
+    summary: "האם תלות ליניארית של $u,v,w$ גוררת שוויון בין $\\operatorname{Sp}\\{u,v\\}$ ובין $\\operatorname{Sp}\\{u,w\\}$?",
     question: "קבע אם נכון או לא: יהיו $u,v,w$ וקטורים תלויים ליניארית ב-$V$. אזי $\\operatorname{Sp}\\{u,v\\} = \\operatorname{Sp}\\{u,w\\}$.",
     hint: "מה אם $u$ ו-$v$ תלויים ביניהם (למשל $v=0$) ו-$w$ לא קשור אליהם?",
     solution: "**לא נכון.** דוגמה נגדית ב-$\\mathbb{R}^2$: $u=(1,0), v=(0,0), w=(0,1)$. הקבוצה $\\{u,v,w\\}$ תלויה (כי $v=0$), אך $\\operatorname{Sp}\\{u,v\\} = \\operatorname{Sp}\\{(1,0)\\} \\neq \\mathbb{R}^2 = \\operatorname{Sp}\\{u,w\\}$."
@@ -167,7 +167,7 @@ window.ALGEBRA_QUESTIONS = (window.ALGEBRA_QUESTIONS || []).concat([
     summary: "חישוב דרגה של 4 מטריצות בלוקים עבור $A_{4\\times 5}$ עם $\\operatorname{rank}A = 3$",
     question: "תהא $A$ מטריצה מסדר $4\\times 5$ המקיימת $\\operatorname{rank}A = 3$. חשב את דרגות המטריצות הבאות:\nא. $\\begin{pmatrix}A & O & A\\\\ O & -A & O\\\\ A & O & A\\end{pmatrix}$\nב. $\\begin{pmatrix}A & O & A\\\\ O & A & 2A\\\\ A & O & -A\\end{pmatrix}$\nג. $\\begin{pmatrix}O & A\\\\ A^T & O\\end{pmatrix}$\nד. מהם הערכים האפשריים לדרגת $\\begin{pmatrix}I_4 & A\\\\ A^T & O\\end{pmatrix}$?",
     hint: "בצע פעולות שורה/עמודה על בלוקים! בסעיף ד' אפס את $A^T$ בעזרת $I_4$: $R_2 \\leftarrow R_2 - A^T R_1$ וקבל בלוק $-A^T A$!",
-    solution: "א. נבצע $R_3 \\leftarrow R_3 - R_1$ ו-$C_3 \\leftarrow C_3 - C_1$, ונקבל $\\operatorname{diag}(A, -A, O)$, שדרגתה $\\operatorname{rank}(A) + \\operatorname{rank}(-A) = 3 + 3 =$ **6**.\nב. נבצע $R_3 \\leftarrow R_3 - R_1$ ונקבל $\\begin{pmatrix}A & O & A\\\\ O & A & 2A\\\\ O & O & -2A\\end{pmatrix}$. כעת נאפס את $A, 2A$ מעל $-2A$ בעזרת $R_3$, ונקבל $\\operatorname{diag}(A, A, -2A)$, שדרגתה $3+3+3 =$ **9**.\nג. נחליף שורות בלוקים ונקבל $\\operatorname{diag}(A^T, A)$, שדרגתה $\\operatorname{rank}(A^T) + \\operatorname{rank}(A) = 3 + 3 =$ **6**.\nד. נבצע $R_2 \\leftarrow R_2 - A^T R_1$ (פעולת שורה חוקית על בלוקים) ונקבל $\\begin{pmatrix}I_4 & A\\\\ O & -A^T A\\end{pmatrix}$. לכן הדרגה היא $4 + \\operatorname{rank}(A^T A)$. מעל $\\mathbb{R}$ תמיד $\\operatorname{rank}(A^T A) = \\operatorname{rank}(A) = 3$ (כי $A^T A x = 0 \\iff x^T A^T A x = \\|Ax\\|^2 = 0 \\iff Ax = 0$), ולכן הערך האפשרי היחיד (מעל $\\mathbb{R}$) הוא **$4 + 3 = 7$**! (מעל $\\mathbb{C}$ ייתכנו ערכים $4 \\le r \\le 7$)."
+    solution: "א. נבצע $R_3 \\leftarrow R_3 - R_1$ ו-$C_3 \\leftarrow C_3 - C_1$, ונקבל $\\operatorname{diag}(A, -A, O)$, שדרגתה $\\operatorname{rank}(A) + \\operatorname{rank}(-A) = 3 + 3 = \\mathbf{6}$.\nב. נבצע $R_3 \\leftarrow R_3 - R_1$ ונקבל $\\begin{pmatrix}A & O & A\\\\ O & A & 2A\\\\ O & O & -2A\\end{pmatrix}$. כעת נאפס את $A, 2A$ מעל $-2A$ בעזרת $R_3$, ונקבל $\\operatorname{diag}(A, A, -2A)$, שדרגתה $3+3+3 = \\mathbf{9}$.\nג. נחליף שורות בלוקים ונקבל $\\operatorname{diag}(A^T, A)$, שדרגתה $\\operatorname{rank}(A^T) + \\operatorname{rank}(A) = 3 + 3 = \\mathbf{6}$.\nד. נבצע $R_2 \\leftarrow R_2 - A^T R_1$ (פעולת שורה חוקית על בלוקים) ונקבל $\\begin{pmatrix}I_4 & A\\\\ O & -A^T A\\end{pmatrix}$. לכן הדרגה היא $4 + \\operatorname{rank}(A^T A)$. מעל $\\mathbb{R}$ תמיד $\\operatorname{rank}(A^T A) = \\operatorname{rank}(A) = 3$ (כי $A^T A x = 0 \\iff x^T A^T A x = \\|Ax\\|^2 = 0 \\iff Ax = 0$), ולכן הערך האפשרי היחיד (מעל $\\mathbb{R}$) הוא **$4 + 3 = 7$**! (מעל $\\mathbb{C}$ ייתכנו ערכים $4 \\le r \\le 7$)."
   },
   {
     id: "ch5-8a",
@@ -188,7 +188,7 @@ window.ALGEBRA_QUESTIONS = (window.ALGEBRA_QUESTIONS || []).concat([
     type: "span_dep_row",
     subtype: "r_span_dep",
     tricks: ["lin_dep_def_span"],
-    summary: "נכון/לא נכון: כל שני וקטורים ב-$\\{u,v,w\\}$ בת\"ל $\\implies \\{u,v,w\\}$ בת\"ל",
+    summary: "אם כל זוג מתוך $\\{u,v,w\\}$ בלתי תלוי ליניארית, האם גם השלשה בלתי תלויה ליניארית?",
     question: "קבע אם נכון או לא: אם כל שני וקטורים ב-$\\{u,v,w\\}$ הם בלתי תלויים ליניארית, אז $\\{u,v,w\\}$ בלתי תלויה ליניארית.",
     hint: "קח 3 וקטורים ב-$\\mathbb{R}^2$: $(1,0), (0,1), (1,1)$!",
     solution: "**לא נכון.** דוגמה נגדית: $u=(1,0), v=(0,1), w=(1,1)$. כל זוג בת\"ל, אך $w = u+v$ ולכן השלשה תלויה."
@@ -200,7 +200,7 @@ window.ALGEBRA_QUESTIONS = (window.ALGEBRA_QUESTIONS || []).concat([
     type: "span_dep_row",
     subtype: "r_row_equiv",
     tricks: ["rank_m_n_theory"],
-    summary: "נכון/לא נכון: עמודות $A_{m\\times n}$ פורשות $\\mathbb{R}^m \\implies$ שורות $A$ פורשות $\\mathbb{R}^n$",
+    summary: "אם עמודות $A$ פורשות את $\\mathbb{R}^m$, האם שורותיה פורשות את $\\mathbb{R}^n$?",
     question: "קבע אם נכון או לא: נתונה $A$ מסדר $m\\times n$. אם עמודות $A$ פורשות את $\\mathbb{R}^m$ אז שורות $A$ פורשות את $\\mathbb{R}^n$.",
     hint: "מה אם $m < n$? למשל $A = \\begin{pmatrix}1 & 0\\end{pmatrix}$!",
     solution: "**לא נכון.** דוגמה נגדית: $A = \\begin{pmatrix}1 & 0\\end{pmatrix}$ ($m=1, n=2$). העמודות $(1),(0)$ פורשות את $\\mathbb{R}^1$, אך השורה היחידה $(1,0)$ אינה פורשת את $\\mathbb{R}^2$."
@@ -212,7 +212,7 @@ window.ALGEBRA_QUESTIONS = (window.ALGEBRA_QUESTIONS || []).concat([
     type: "span_dep_row",
     subtype: "r_row_equiv",
     tricks: ["row_equiv_rref"],
-    summary: "נכון/לא נכון: $A,B$ ריבועיות שקולות שורה $\\implies$ אותו מרחב עמודות",
+    summary: "האם למטריצות ריבועיות שקולות שורה יש אותו מרחב עמודות?",
     question: "קבע אם נכון או לא: אם $A$ ו-$B$ הן מטריצות ריבועיות שקולות שורה אז יש להן אותו מרחב עמודות.",
     hint: "פעולת שורה שומרת על מרחב השורות — אך עלולה לשנות את מרחב העמודות! קח מטריצה מדרגה 1 והחלף שורות.",
     solution: "**לא נכון.** דוגמה נגדית: $A = \\begin{pmatrix}1&0\\\\0&0\\end{pmatrix}$ ו-$B = \\begin{pmatrix}0&0\\\\1&0\\end{pmatrix}$. הן שקולות שורה ($R_1 \\leftrightarrow R_2$), אך מרחב העמודות של $A$ הוא $\\operatorname{Sp}\\{(1,0)^T\\}$ ושל $B$ הוא $\\operatorname{Sp}\\{(0,1)^T\\}$."
@@ -225,9 +225,9 @@ window.ALGEBRA_QUESTIONS = (window.ALGEBRA_QUESTIONS || []).concat([
     subtype: "r_row_equiv",
     tricks: ["row_equiv_rref"],
     summary: "לאילו ערכי $t$ שתי מטריצות $2\\times 2$ פרמטריות שקולות שורה?",
-    question: "עבור אילו ערכים של $t$ יהיו המטריצות הבאות שקולות שורה?\n$$A = \\begin{pmatrix}t^{-1} & t\\\\ t & t^3\\end{pmatrix}, \\qquad B = \\begin{pmatrix}t & 4t^2-3t\\\\ 1 & 4t-3\\end{pmatrix}$$",
-    hint: "שים לב ששתי המטריצות מדרגה 1 (שורה אחת כפולה של השנייה)! לכן הן שקולות שורה $\\iff$ יש להן אותה שורה קנונית $(1, \\dots)$!",
-    solution: "תחום הגדרה: $t \\neq 0$ (בגלל $t^{-1}$).\nנדרג את $A$: נכפול $R_1$ ב-$t$ ונקבל $(1, t^2)$; $R_2 = t(1, t^2)$, לכן הצורה הקנונית של $A$ היא $\\begin{pmatrix}1 & t^2\\\\0 & 0\\end{pmatrix}$.\nנדרג את $B$: $R_1 = t \\cdot R_2$, לכן הצורה הקנונית של $B$ היא $\\begin{pmatrix}1 & 4t-3\\\\0 & 0\\end{pmatrix}$.\nהן שקולות שורה $\\iff t^2 = 4t - 3 \\iff t^2 - 4t + 3 = 0 \\iff (t-1)(t-3) = 0$.\nלכן **$t = 1$ או $t = 3$**."
+    question: "עבור אילו ערכים של $t$ יהיו המטריצות הבאות שקולות שורה?\n$$A = \\begin{pmatrix}t^{-1} & t\\\\ t & t^3\\end{pmatrix}$$\n$$B = \\begin{pmatrix}t & 4t^2-3t\\\\ 1 & 4t-3\\end{pmatrix}$$",
+    hint: "שים לב ששתי המטריצות מדרגה 1 (שורה אחת כפולה של השנייה)! לכן הן שקולות שורה אם ורק אם יש להן אותה שורה קנונית $(1, \\dots)$!",
+    solution: "תחום הגדרה: $t \\neq 0$ (בגלל $t^{-1}$).\nנדרג את $A$: נכפול $R_1$ ב-$t$ ונקבל $(1, t^2)$; $R_2 = t(1, t^2)$, לכן הצורה הקנונית של $A$ היא $\\begin{pmatrix}1 & t^2\\\\0 & 0\\end{pmatrix}$.\nנדרג את $B$: $R_1 = t \\cdot R_2$, לכן הצורה הקנונית של $B$ היא $\\begin{pmatrix}1 & 4t-3\\\\0 & 0\\end{pmatrix}$.\nהן שקולות שורה אם ורק אם $t^2 = 4t - 3 \\iff t^2 - 4t + 3 = 0 \\iff (t-1)(t-3) = 0$.\nלכן **$t = 1$ או $t = 3$**."
   },
   {
     id: "ch5-10",
@@ -239,7 +239,7 @@ window.ALGEBRA_QUESTIONS = (window.ALGEBRA_QUESTIONS || []).concat([
     summary: "חישוב דרגת $D = AA^T - A^T A$ עבור $A = \\begin{pmatrix}1&0&0\\\\0&1&1\\\\0&0&1\\end{pmatrix}$",
     question: "תהי $A = \\begin{pmatrix}1&0&0\\\\0&1&1\\\\0&0&1\\end{pmatrix}$. מהי הדרגה של המטריצה $D = AA^T - A^T A$?",
     hint: "חשב ישירות את $AA^T$ ו-$A^T A$ (הבלוק העליון $1\\times 1$ נפרד מהבלוק $2\\times 2$ התחתון!).",
-    solution: "נחשב:\n$$AA^T = \\begin{pmatrix}1&0&0\\\\0&2&1\\\\0&1&1\\end{pmatrix}, \\quad A^T A = \\begin{pmatrix}1&0&0\\\\0&1&1\\\\0&1&2\\end{pmatrix} \\implies D = AA^T - A^T A = \\begin{pmatrix}0&0&0\\\\0&1&0\\\\0&0&-1\\end{pmatrix}$$\nולכן $\\operatorname{rank}(D) =$ **2**."
+    solution: "נחשב:\n$$AA^T = \\begin{pmatrix}1&0&0\\\\0&2&1\\\\0&1&1\\end{pmatrix}, \\quad A^T A = \\begin{pmatrix}1&0&0\\\\0&1&1\\\\0&1&2\\end{pmatrix} \\implies D = AA^T - A^T A = \\begin{pmatrix}0&0&0\\\\0&1&0\\\\0&0&-1\\end{pmatrix}$$\nולכן $\\operatorname{rank}(D) = \\mathbf{2}$."
   },
 
   // ==================== אוסף שאלות מבחני אמצע (28 שאלות) ====================
@@ -265,7 +265,7 @@ window.ALGEBRA_QUESTIONS = (window.ALGEBRA_QUESTIONS || []).concat([
     summary: "מערכת $3\\times 4$ עם $\\alpha$ + טענה על המערכת ההומוגנית $Ax=0$",
     question: "נתונה מערכת $Ax=b$ ב-4 נעלמים $x,y,z,w$ עם פרמטר $\\alpha\\in\\mathbb{R}$:\n$$\\begin{cases} x+y+2z = 1 \\\\ 2x+(\\alpha^2-2)y+(\\alpha+2)z+(\\alpha-1)w = \\alpha+2 \\\\ 3x+(\\alpha^2-1)y+(\\alpha+4)z+(2\\alpha-2)w = 2\\alpha+2 \\end{cases}$$\nא. לאילו $\\alpha$: (1) פתרון יחיד, (2) אינסוף פתרונות, (3) אין פתרון?\nב. מספר ד\"ח בכל מקרה אינסוף, ופתרון כללי כשיש 2 ד\"ח.\nג. נכון/לא נכון: קיים בדיוק ערך אחד של $\\alpha$ כך שלמערכת ההומוגנית $Ax=0$ יש אינסוף פתרונות עם 2 ד\"ח.",
     hint: "בסעיף ג' שים לב ל-$\\alpha = 2$! במערכת האי-הומוגנית אין לו פתרון, אבל **במערכת ההומוגנית** מה הדרגה של $A$ עבור $\\alpha=2$?!",
-    solution: "לאחר דירוג ($R_2-2R_1, R_3-3R_1$, ואז $R_3-R_2$):\n$$\\left(\\begin{array}{cccc|c} 1 & 1 & 2 & 0 & 1 \\\\ 0 & \\alpha^2-4 & \\alpha-2 & \\alpha-1 & \\alpha \\\\ 0 & 0 & 0 & \\alpha-1 & \\alpha-1 \\end{array}\\right)$$\nא.\n1. **פתרון יחיד**: אף $\\alpha$ (3 משוואות ב-4 נעלמים).\n2. **אין פתרון**: $\\alpha = 2$ (אז $R_2: w = 2$ ו-$R_3: w = 1$ — סתירה!).\n3. **אינסוף פתרונות**: $\\alpha \\neq 2$.\nב. דרגות חופש: עבור $\\alpha = 1$: שורה 3 מתאפסת, $r=2 \\implies$ **2 ד\"ח**; עבור $\\alpha \\neq 1, 2$: $r=3 \\implies$ **1 ד\"ח**.\nפתרון כללי ל-$\\alpha=1$: מהשורה ה-2: $-3y - z = 1 \\implies z = -1-3y$; מהשורה ה-1: $x = 1 - y - 2(-1-3y) = 3+5y$, ו-$y,w\\in\\mathbb{R}$ חופשיים: $(3+5y, y, -1-3y, w)$.\nג. **לא נכון!** ב-$Ax=0$ בודקים רק את $\\operatorname{rank}(A)$: עבור $\\alpha=1$ יש שורת אפסים ($r(A)=2 \\implies 2$ ד\"ח), **וגם** עבור $\\alpha=2$ שורה 2 היא $(0,0,0,1)$ ושורה 3 היא $(0,0,0,1)$ — הן זהות! לכן גם עבור $\\alpha=2$ מתקיים $r(A)=2 \\implies 2$ ד\"ח! כלומר יש **שני** ערכים ($\\alpha=1, 2$)."
+    solution: "לאחר דירוג ($R_2-2R_1, R_3-3R_1$, ואז $R_3-R_2$):\n$$\\left(\\begin{array}{cccc|c} 1 & 1 & 2 & 0 & 1 \\\\ 0 & \\alpha^2-4 & \\alpha-2 & \\alpha-1 & \\alpha \\\\ 0 & 0 & 0 & \\alpha-1 & \\alpha-1 \\end{array}\\right)$$\nא.\n1. **פתרון יחיד**: אף $\\alpha$ (3 משוואות ב-4 נעלמים).\n2. **אין פתרון**: $\\alpha = 2$ (אז $R_2: w = 2$ ו-$R_3: w = 1$ — סתירה!).\n3. **אינסוף פתרונות**: $\\alpha \\neq 2$.\nב. דרגות חופש: עבור $\\alpha = 1$: שורה 3 מתאפסת, $r=2$, ולכן יש **שתי דרגות חופש**; עבור $\\alpha \\neq 1, 2$: $r=3$, ולכן יש **דרגת חופש אחת**.\nפתרון כללי ל-$\\alpha=1$: מהשורה ה-2: $-3y - z = 1 \\implies z = -1-3y$; מהשורה ה-1: $x = 1 - y - 2(-1-3y) = 3+5y$, ו-$y,w\\in\\mathbb{R}$ חופשיים: $(3+5y, y, -1-3y, w)$.\nג. **לא נכון!** ב-$Ax=0$ בודקים רק את $\\operatorname{rank}(A)$: עבור $\\alpha=1$ יש שורת אפסים ($r(A)=2 \\implies 2$ ד\"ח), **וגם** עבור $\\alpha=2$ שורה 2 היא $(0,0,0,1)$ ושורה 3 היא $(0,0,0,1)$ — הן זהות! לכן גם עבור $\\alpha=2$ מתקיים $r(A)=2 \\implies 2$ ד\"ח! כלומר יש **שני** ערכים ($\\alpha=1, 2$)."
   },
   {
     id: "mid-1.3",
@@ -286,7 +286,7 @@ window.ALGEBRA_QUESTIONS = (window.ALGEBRA_QUESTIONS || []).concat([
     type: "linear_systems",
     subtype: "s_theory_rank",
     tricks: ["rank_m_n_theory"],
-    summary: "אמריקאית: ל-$Ax=b_1$ אין פתרון ול-$Ax=b_2$ אינסוף פתרונות $\\implies r<m, r<n$",
+    summary: "אמריקאית: דרגת מטריצה לפי מספר הפתרונות של שתי מערכות",
     question: "תהי $A$ מטריצה ממשית מסדר $m\\times n$ ומדרגה $r$. נתון כי למערכת $Ax=b_1$ אין פתרון ואילו למערכת $Ax=b_2$ יש אינסוף פתרונות. אזי:\nא. ל-$Ax=0$ פתרון יחיד. ב. קיים $c$ עבורו ל-$Ax=c$ פתרון יחיד. ג. $r<m, r=n$. ד. $r=m, r<n$. ה. $r<m, r<n$.",
     hint: "אין פתרון ל-$b_1 \\implies r < m$. אינסוף פתרונות ל-$b_2 \\implies r < n$.",
     solution: "**תשובה נכונה: ה' ($r < m, r < n$).**\n• מאחר של-$Ax=b_1$ אין פתרון, לא ייתכן $r=m$ (אחרת היה פתרון לכל וקטור), לכן $r < m$.\n• מאחר של-$Ax=b_2$ יש אינסוף פתרונות, מספר דרגות החופש הוא $n - r > 0$, לכן $r < n$."
@@ -310,7 +310,7 @@ window.ALGEBRA_QUESTIONS = (window.ALGEBRA_QUESTIONS || []).concat([
     type: "linear_systems",
     subtype: "s_theory_rank",
     tricks: ["rank_m_n_theory"],
-    summary: "הוכחה בלי הפיכות: ל-$A^2 x = 0$ אינסוף פתרונות $\\implies$ ל-$Ax = 0$ אינסוף פתרונות",
+    summary: "אם למערכת $A^2x=0$ יש אינסוף פתרונות, אז גם למערכת $Ax=0$ יש אינסוף פתרונות",
     question: "הוכיחו או הפריכו ע\"י דוגמה נגדית (ללא שיקולי מטריצות הפיכות): תהי $A\\in\\mathbb{R}^{n\\times n}$. אם למערכת $A^2 x = 0$ יש אינסוף פתרונות, אז גם למערכת $Ax = 0$ יש אינסוף פתרונות.",
     hint: "קח פתרון $v \\neq 0$ של $A^2 v = 0$ ובדוק שני מקרים: $Av = 0$ או $Av \\neq 0$!",
     solution: "**הטענה נכונה!**\nמאחר של-$A^2 x = 0$ יש אינסוף פתרונות, קיים וקטור $v \\neq 0$ כך ש-$A^2 v = A(Av) = 0$.\nנפריד לשני מקרים:\n• אם $Av = 0$: אז $v \\neq 0$ הוא פתרון לא טריוויאלי של $Ax = 0$.\n• אם $Av \\neq 0$: נסמן $u = Av \\neq 0$, ואז $Au = A(Av) = A^2 v = 0$, ולכן $u \\neq 0$ הוא פתרון לא טריוויאלי של $Ax = 0$.\nבשני המקרים ל-$Ax = 0$ יש פתרון לא טריוויאלי $w \\neq 0$, ולכן כל כפולה $\\lambda w$ ($\\lambda\\in\\mathbb{R}$) היא פתרון — כלומר אינסוף פתרונות."
@@ -346,8 +346,8 @@ window.ALGEBRA_QUESTIONS = (window.ALGEBRA_QUESTIONS || []).concat([
     type: "matrices",
     subtype: "m_mult_counter",
     tricks: ["matrix_alg_mult"],
-    summary: "אמריקאית: $AB=2A, BA=B \\implies A^2=\\alpha A, B^2=\\beta B$, מצא $\\alpha+\\beta$",
-    question: "יהיו $A,B\\in\\mathbb{R}^{n\\times n}$ שונות מ-0 המקיימות $AB=2A, BA=B$. יהיו $\\alpha,\\beta\\in\\mathbb{R}$ המקיימים $A^2=\\alpha A, B^2=\\beta B$. אזי $\\alpha+\\beta$ שווה ל: א. לא קיימים ב. 3 ג. 2 ד. 1 ה. 0.",
+    summary: "אמריקאית: מציאת סכום סקלרים בעזרת כפל מטריצות",
+    question: "יהיו $A,B\\in\\mathbb{R}^{n\\times n}$ מטריצות שונות מאפס המקיימות $AB=2A$ וגם $BA=B$. עבור סקלרים $\\alpha,\\beta\\in\\mathbb{R}$ נדרשים התנאים $A^2=\\alpha A$ וגם $B^2=\\beta B$. איזו טענה נכונה?\nא. לא קיימים סקלרים $\\alpha,\\beta$ המקיימים את שני התנאים.\nב. $\\alpha+\\beta=3$\nג. $\\alpha+\\beta=2$\nד. $\\alpha+\\beta=1$\nה. $\\alpha+\\beta=0$",
     hint: "כפול את $AB=2A$ ב-$B$ משמאל, ואת $BA=B$ ב-$A$ מימין!",
     solution: "**תשובה נכונה: ב' ($\\alpha+\\beta = 3$).**\n• נכפול $AB=2A$ ב-$B$ משמאל: $(BA)B = 2(BA) \\implies B^2 = 2B \\implies \\beta = 2$.\n• נכפול $BA=B$ ב-$A$ מימין: $(AB)A = BA$? רגע: נכפול $BA=B$ ב-$A$ משמאל: $A(BA) = AB \\implies (AB)A = AB \\implies 2A^2 = 2A \\implies A^2 = A \\implies \\alpha = 1$.\nמכאן $\\alpha + \\beta = 1 + 2 = 3$."
   },
@@ -359,7 +359,7 @@ window.ALGEBRA_QUESTIONS = (window.ALGEBRA_QUESTIONS || []).concat([
     subtype: "m_mult_counter",
     tricks: ["row_col_zero_mult"],
     summary: "אמריקאית: שורת אפסים 3 ב-$A$ ושורה 4 ב-$B$ — מה קורה ב-$AB$?",
-    question: "יהיו $A,B\\in\\mathbb{R}^{n\\times n}$ ($n\\ge 4$). השורה ה-3 של $A$ היא שורת אפסים והשורה ה-4 של $B$ היא שורת אפסים. אזי בהכרח:\nא. שורה 4 של $AB$ אפסים ב. שורה 3 של $BA$ אפסים ג. שורה 3 של $AB$ אפסים ד. עמודה 3 של $A^T B$ אפסים ה. עמודה 3 של $B^T A$ אפסים.",
+    question: "יהיו $A,B\\in\\mathbb{R}^{n\\times n}$ כאשר $n\\ge 4$. השורה השלישית של $A$ והשורה הרביעית של $B$ הן שורות אפסים. איזו טענה נכונה בהכרח?\nא. השורה הרביעית של $AB$ היא שורת אפסים.\nב. השורה השלישית של $BA$ היא שורת אפסים.\nג. השורה השלישית של $AB$ היא שורת אפסים.\nד. העמודה השלישית של $A^TB$ היא עמודת אפסים.\nה. העמודה השלישית של $B^TA$ היא עמודת אפסים.",
     hint: "שורה $i$ של $AB$ היא (שורה $i$ של $A$) כפול $B$!",
     solution: "**תשובה נכונה: ג' (השורה השלישית של $AB$ היא שורת אפסים).**\nלכל $j=1,\\dots,n$: $(AB)_{3j} = \\sum_{k=1}^n a_{3k} b_{kj} = \\sum_{k=1}^n 0\\cdot b_{kj} = 0$."
   },
@@ -383,7 +383,7 @@ window.ALGEBRA_QUESTIONS = (window.ALGEBRA_QUESTIONS || []).concat([
     subtype: "m_mult_counter",
     tricks: ["transpose_sym", "matrix_counterexamples", "row_col_zero_mult"],
     summary: "6 טענות נכון/לא נכון על מטריצות (סימטריות, $\\operatorname{rank}(A^2)$, $v v^T$, שורות זהות)",
-    question: "קבעו נכון / לא נכון:\n1. $A,B$ שקולות שורה ו-$A$ סימטרית $\\implies B$ סימטרית.\n2. $A$ סימטרית, $B$ אנטי-סימטרית ו-$AB=BA \\implies AB$ אנטי-סימטרית.\n3. לכל $A$ ריבועית: $\\operatorname{rank}(A) = \\operatorname{rank}(A^2)$.\n4. לכל $0\\neq v\\in\\mathbb{R}^{n\\times 1}$: $\\operatorname{rank}(v\\cdot v^T) = \\operatorname{rank}(v^T\\cdot v)$.\n5. ב-$A$ שתי שורות זהות $\\implies$ ב-$BA$ שתי שורות זהות.\n6. מרחב שורות $A$ שווה למרחב עמודות $A \\implies A$ סימטרית או אנטי-סימטרית.",
+    question: "קבעו לכל טענה אם היא נכונה או לא נכונה.\n1. אם המטריצות $A,B$ שקולות שורה ו־$A$ סימטרית, אז גם $B$ סימטרית.\n2. אם $A$ סימטרית, $B$ אנטי־סימטרית ומתקיים $AB=BA$, אז המכפלה $AB$ אנטי־סימטרית.\n3. לכל מטריצה ריבועית $A$ מתקיים $\\operatorname{rank}(A)=\\operatorname{rank}(A^2)$.\n4. לכל $0\\neq v\\in\\mathbb{R}^{n\\times 1}$ מתקיים $\\operatorname{rank}(vv^T)=\\operatorname{rank}(v^Tv)$.\n5. יהיו $A,B\\in\\mathbb{R}^{n\\times n}$. אם יש ב־$A$ שתי שורות זהות, אז גם במכפלה $BA$ יש שתי שורות זהות.\n6. אם מרחב השורות של $A$ שווה למרחב העמודות שלה, אז $A$ סימטרית או אנטי־סימטרית.",
     hint: "ב-4 שים לב היטב! מה הדרגה של $v v^T$ ומה הדרגה של $v^T v$?! בדוק: $v\\neq 0 \\implies v^T v = \\|v\\|^2 > 0$ (מטריצה $1\\times 1$ מדרגה 1!), ו-$v v^T$ גם מדרגה 1! (שים לב שבפתרון המקוצר בקובץ נפלה טעות בסעיף 4 — נסביר זאת!)",
     solution: "1. **לא נכון.** $A = I_2$ סימטרית ושקולת שורה ל-$B = \\begin{pmatrix}1&2\\\\3&4\\end{pmatrix}$ שאינה סימטרית.\n2. **נכון.** $(AB)^T = B^T A^T = (-B)A = -BA = -AB$.\n3. **לא נכון.** לנילפוטנטית $A=\\begin{pmatrix}0&1\\\\0&0\\end{pmatrix}$ יש $\\operatorname{rank}(A)=1 \\neq 0 = \\operatorname{rank}(A^2)$.\n4. **נכון מעל $\\mathbb{R}$!** $v^T v = \\|v\\|^2 > 0$ היא מטריצה $1\\times 1$ שונה מ-0, לכן דרגתה 1. גם כל עמודות $vv^T$ הן כפולות של $v\\neq 0$ (ולפחות אחת שונה מ-0), לכן דרגתה 1. (הערה: מעל $\\mathbb{C}$ זה לא נכון — למשל $v=(1,i)^T$ נותן $v^T v = 0$, דרגה 0 לעומת דרגה 1! לכן אם השדה הוא $\\mathbb{R}$ הטענה נכונה, וזהירות ממה שסומן בטעות במקור).\n5. **לא נכון.** שורות זהות נשמרות ב-$AB$, לא ב-$BA$. דוגמה: $A=\\begin{pmatrix}1&1\\\\1&1\\end{pmatrix}, B=\\begin{pmatrix}1&0\\\\0&2\\end{pmatrix} \\implies BA=\\begin{pmatrix}1&1\\\\2&2\\end{pmatrix}$.\n6. **לא נכון.** כל מטריצה הפיכה $2\\times 2$ שאינה סימטרית (כמו $\\begin{pmatrix}1&1\\\\0&1\\end{pmatrix}$) מקיימת שמרחב השורות והעמודות שלה שניהם $\\mathbb{R}^2$."
   },
@@ -433,7 +433,7 @@ window.ALGEBRA_QUESTIONS = (window.ALGEBRA_QUESTIONS || []).concat([
     summary: "אמריקאית על שורשים ונגזרת של $f(x) = x^6 + ax^4 + bx^3$",
     question: "יהי $f(x) = x^6 + ax^4 + bx^3$ פולינום עם מקדמים ממשיים ו-$a,b \\neq 0$. אזי בהכרח:\nא. אין שורשים ממשיים פרט ל-0 ב. יש שורש ממשי חיובי ג. אם $2+5i$ שורש אז $4$ שורש ד. אם $z$ שורש לא ממשי אז $f'(z)\\neq 0$ ה. אין שורש מריבוי 2.",
     hint: "פרק $f(x) = x^3(x^3 + ax + b)$. האם לגורם $g(x) = x^3 + ax + b$ יכול להיות שורש לא ממשי כפול (יחד עם הצמוד שלו)?",
-    solution: "**תשובה נכונה: ד' (אם $z$ שורש לא ממשי של $f$ אז $f'(z) \\neq 0$).**\nנפרק $f(x) = x^3 g(x)$ כאשר $g(x) = x^3 + ax + b$.\nכל שורש לא ממשי $z$ של $f$ הוא שורש של $g$. אם $f'(z) = 0$ אז $z$ שורש מריבוי $\\ge 2$ של $g$, ומאחר שמקדמי $g$ ממשיים גם $\\bar{z} \\neq z$ הוא שורש מריבוי $\\ge 2$ של $g$ — סה\"כ לפחות 4 שורשים לפולינום ממעלה 3, סתירה!\n(פסילת השאר: א' — ל-$g$ מעלה אי-זוגית ו-$g(0)=b\\neq 0$ אז יש שורש ממשי $\\neq 0$; ב' — $x^3+x+1$ שורשו שלילי; ג' — סכום שורשי $g$ הוא 0, אז השורש השלישי הוא $-4$ לא $4$; ה' — $(x-1)^2(x+2)=x^3-3x+2$ נותן שורש $1$ מריבוי 2)."
+    solution: "**תשובה נכונה: ד' (אם $z$ שורש לא ממשי של $f$ אז $f'(z) \\neq 0$).**\nנפרק $f(x) = x^3 g(x)$ כאשר $g(x) = x^3 + ax + b$.\nכל שורש לא ממשי $z$ של $f$ הוא שורש של $g$. אם $f'(z) = 0$ אז $z$ שורש מריבוי של לפחות $2$ של $g$, ומאחר שמקדמי $g$ ממשיים גם $\\bar{z} \\neq z$ הוא שורש מריבוי של לפחות $2$ של $g$ — סה\"כ לפחות 4 שורשים לפולינום ממעלה 3, סתירה!\n(פסילת השאר: א' — ל-$g$ מעלה אי-זוגית ו-$g(0)=b\\neq 0$ אז יש שורש ממשי שונה מאפס; ב' — $x^3+x+1$ שורשו שלילי; ג' — סכום שורשי $g$ הוא 0, אז השורש השלישי הוא $-4$ לא $4$; ה' — $(x-1)^2(x+2)=x^3-3x+2$ נותן שורש $1$ מריבוי 2)."
   },
   {
     id: "mid-3.5",
@@ -455,9 +455,9 @@ window.ALGEBRA_QUESTIONS = (window.ALGEBRA_QUESTIONS || []).concat([
     subtype: "v_special_ops",
     tricks: ["subspace_closure", "subspace_sum_inter"],
     summary: "הוכחת תת-מרחב $U=\\{AX-XA=0\\}$ ומציאת החיתוך $U\\cap W$ עם $AY+YA=0$",
-    question: "תהי $A = \\begin{pmatrix}1&0&0\\\\0&2&0\\\\0&0&0\\end{pmatrix}$. נגדיר $U = \\{X\\in\\mathbb{R}^{3\\times 3} : AX-XA=0\\}$ ו-$W = \\{Y\\in\\mathbb{R}^{3\\times 3} : AY+YA=0\\}$.\nא. הוכח ש-$U$ תת-מרחב של $\\mathbb{R}^{3\\times 3}$.\nב. מצא את $U \\cap W$.",
+    question: "תהי $A = \\begin{pmatrix}1&0&0\\\\0&2&0\\\\0&0&0\\end{pmatrix}$. נגדיר\n$$U = \\{X\\in\\mathbb{R}^{3\\times 3} : AX-XA=0\\}$$\n$$W = \\{Y\\in\\mathbb{R}^{3\\times 3} : AY+YA=0\\}$$\nא. הוכח ש-$U$ תת-מרחב של $\\mathbb{R}^{3\\times 3}$.\nב. מצא את $U \\cap W$.",
     hint: "ב-ב': אם $X \\in U\\cap W$ אז $AX=XA$ וגם $AX=-XA$! חבר וחסר את שתי המשוואות: $AX=0$ וגם $XA=0$!",
-    solution: "א. (1) $A\\cdot O - O\\cdot A = O \\implies O\\in U$. (2) אם $X,Y\\in U$ אז $A(X+Y)-(X+Y)A = (AX-XA)+(AY-YA)=O$. (3) $A(\\alpha X)-(\\alpha X)A = \\alpha(AX-XA)=O$. לכן $U$ תת-מרחב.\nב. $X \\in U\\cap W \\iff AX=XA$ וגם $AX=-XA \\iff AX = O$ וגם $XA = O$.\nנציב $X = \\begin{pmatrix}a&b&c\\\\d&e&f\\\\g&h&k\\end{pmatrix}$:\n• $AX = \\begin{pmatrix}a&b&c\\\\2d&2e&2f\\\\0&0&0\\end{pmatrix} = O \\implies a=b=c=d=e=f=0$.\n• $XA = \\begin{pmatrix}a&2b&0\\\\d&2e&0\\\\g&2h&0\\end{pmatrix} = O \\implies g=h=0$.\nלכן רק $k\\in\\mathbb{R}$ חופשי:\n$$U \\cap W = \\left\\{\\begin{pmatrix}0&0&0\\\\0&0&0\\\\0&0&k\\end{pmatrix} : k \\in \\mathbb{R}\\right\\}$$"
+    solution: "א. (1) $A\\cdot O - O\\cdot A = O \\implies O\\in U$. (2) אם $X,Y\\in U$ אז $A(X+Y)-(X+Y)A = (AX-XA)+(AY-YA)=O$. (3) $A(\\alpha X)-(\\alpha X)A = \\alpha(AX-XA)=O$. לכן $U$ תת-מרחב.\nב. $X\\in U\\cap W$ אם ורק אם מתקיימים גם $AX=XA$ וגם $AX=-XA$. שני התנאים יחד שקולים ל־$AX=XA=O$.\nנציב $X = \\begin{pmatrix}a&b&c\\\\d&e&f\\\\g&h&k\\end{pmatrix}$:\n• $AX = \\begin{pmatrix}a&b&c\\\\2d&2e&2f\\\\0&0&0\\end{pmatrix} = O \\implies a=b=c=d=e=f=0$.\n• $XA = \\begin{pmatrix}a&2b&0\\\\d&2e&0\\\\g&2h&0\\end{pmatrix} = O \\implies g=h=0$.\nלכן רק $k\\in\\mathbb{R}$ חופשי:\n$$U \\cap W = \\left\\{\\begin{pmatrix}0&0&0\\\\0&0&0\\\\0&0&k\\end{pmatrix} : k \\in \\mathbb{R}\\right\\}$$"
   },
   {
     id: "mid-4.2",
@@ -490,9 +490,9 @@ window.ALGEBRA_QUESTIONS = (window.ALGEBRA_QUESTIONS || []).concat([
     type: "span_dep_row",
     subtype: "r_span_dep",
     tricks: ["subspace_sum_inter", "lin_dep_def_span", "rank_m_n_theory"],
-    summary: "3 טענות הוכח/הפרך: $U_1+W=U_2+W=\\mathbb{R}^3$, כפל ב-$A$ מדרגה 3 שומר בת\"ל, איחוד זוגות בת\"ל",
-    question: "הוכיחו או הפריכו:\nא. $U_1,U_2,W$ תתי-מרחבים שונים של $\\mathbb{R}^3$. אם $U_1+W=\\mathbb{R}^3$ ו-$U_2+W=\\mathbb{R}^3$ אז $U_1+U_2=\\mathbb{R}^3$.\nב. $A\\in\\mathbb{R}^{3\\times 3}$ מדרגה 3 ו-$\\{u,v,w\\}\\subset\\mathbb{R}^3$ בת\"ל $\\implies \\{Au,Av,Aw\\}$ בת\"ל (ללא הפיכות).\nג. $\\{v_1,v_2\\}$ בת\"ל, $\\{w_1,w_2\\}$ בת\"ל, ו-$w_1,w_2\\notin\\operatorname{Sp}\\{v_1,v_2\\} \\implies \\{w_1,w_2,v_1,v_2\\}$ בת\"ל.",
-    hint: "א': קח $W$ מישור ו-$U_1,U_2$ שני ישרים מחוץ ל-$W$ (סכומם רק מישור!). ב': $A(\\alpha u+\\beta v+\\gamma w)=0$ ומ-$r(A)=3$ להומוגנית פתרון יחיד! ג': קח ב-$\\mathbb{R}^3$ את $w_2 = w_1 + v_1$!",
+    summary: "שלוש טענות על סכום תתי־מרחבים ואי־תלות ליניארית",
+    question: "לכל טענה תנו הוכחה או דוגמה נגדית מנומקת.\nא. יהיו $U_1,U_2,W$ שלושה תתי־מרחבים שונים של $\\mathbb{R}^3$. אם $U_1+W=\\mathbb{R}^3$ וגם $U_2+W=\\mathbb{R}^3$, אז $U_1+U_2=\\mathbb{R}^3$.\nב. תהי $A$ מטריצה ממשית מסדר $3\\times 3$ שדרגתה $3$, ויהיו $u,v,w\\in\\mathbb{R}^3$.\nאם הקבוצה $\\{u,v,w\\}$ בלתי תלויה ליניארית, אז גם הקבוצה $\\{Au,Av,Aw\\}$ בלתי תלויה ליניארית.\nאין להשתמש בהפיכות של מטריצות בסעיף זה.\nג. יהי $V$ מרחב וקטורי מעל שדה $F$. נניח שכל אחת מהקבוצות $\\{v_1,v_2\\}$ ו־$\\{w_1,w_2\\}$ בלתי תלויה ליניארית.\nאם אף אחד מהווקטורים $w_1,w_2$ אינו שייך למרחב $\\operatorname{Sp}\\{v_1,v_2\\}$, אז הקבוצה $\\{w_1,w_2,v_1,v_2\\}$ בלתי תלויה ליניארית.",
+    hint: "א. נסו לבחור מישור $W$ ושני ישרים שונים $U_1,U_2$ שאינם מוכלים בו. מהו סכום שני הישרים?\nב. כתבו צירוף ליניארי שמתאפס בצורה $A(\\alpha u+\\beta v+\\gamma w)=0$. מה נובע מכך שדרגת $A$ היא $3$?\nג. נסו לבחור ב־$\\mathbb{R}^3$ וקטורים המקיימים $w_2=w_1+v_1$.",
     solution: "א. **לא נכון.** $W = \\operatorname{Sp}\\{e_1, e_2\\}$, $U_1 = \\operatorname{Sp}\\{e_3\\}$, $U_2 = \\operatorname{Sp}\\{e_1+e_3\\}$. מתקיים $U_1+W = U_2+W = \\mathbb{R}^3$, אך $U_1+U_2 = \\operatorname{Sp}\\{e_1, e_3\\} \\neq \\mathbb{R}^3$.\nב. **נכון.** יהי $\\alpha(Au) + \\beta(Av) + \\gamma(Aw) = 0$. מליניאריות כפל מטריצות: $A(\\alpha u + \\beta v + \\gamma w) = 0$. מאחר ש-$\\operatorname{rank}(A) = 3 = n$, למערכת ההומוגנית $Ax=0$ יש פתרון יחיד $x=0$, ולכן $\\alpha u + \\beta v + \\gamma w = 0$. מאי-התלות של $\\{u,v,w\\}$ נובע $\\alpha=\\beta=\\gamma=0$.\nג. **לא נכון.** ב-$\\mathbb{R}^3$ ניקח $v_1=(1,0,0), v_2=(0,1,0)$, $w_1=(0,0,1), w_2=(1,0,1)$. כל זוג בת\"ל ו-$w_1,w_2\\notin\\operatorname{Sp}\\{v_1,v_2\\}$, אך $w_2 = w_1 + v_1$ (בכלל ב-$\\mathbb{R}^3$ לא ייתכנו 4 וקטורים בת\"ל!)."
   },
   {
@@ -504,7 +504,7 @@ window.ALGEBRA_QUESTIONS = (window.ALGEBRA_QUESTIONS || []).concat([
     tricks: ["lin_dep_def_span"],
     summary: "הוכחה על $\\operatorname{Sp}\\{u,v\\}=\\operatorname{Sp}\\{u+w,v+w\\}$ והפרכה על 4 וקטורים בזוגות בת\"ל",
     question: "הוכיחו או הפריכו:\nא. אם $\\operatorname{Sp}\\{u,v\\} = \\operatorname{Sp}\\{u+w, v+w\\}$ אזי $\\{u,v,w\\}$ תלויה ליניארית.\nב. אם נתונים 4 וקטורים שכל זוג מתוכם בת\"ל, אז קיימת שלשה מתוכם שבת\"ל.",
-    hint: "א': $u+w \\in \\operatorname{Sp}\\{u,v\\} \\implies$ העבר אגפים ובודד $w$! ב': 4 וקטורים במישור $z=0$!",
+    hint: "א. השתמשו בכך שמתקיים $u+w\\in\\operatorname{Sp}\\{u,v\\}$ ובודדו את $w$.\nב. נסו לבחור ארבעה וקטורים במישור $z=0$.",
     solution: "א. **נכון.** מהשוויון נובע $u+w \\in \\operatorname{Sp}\\{u,v\\}$, לכן קיימים $\\alpha,\\beta$ כך ש-$u+w = \\alpha u + \\beta v \\implies w = (\\alpha-1)u + \\beta v$, כלומר $w$ צירוף ליניארי של $u,v$ ולכן $\\{u,v,w\\}$ תלויה ליניארית.\nב. **לא נכון.** $v_1=(1,0,0), v_2=(0,1,0), v_3=(1,1,0), v_4=(1,2,0)$. כל זוג בת\"ל, אך כל שלשה תלויה כי כולם במישור $z=0$."
   },
   {
@@ -514,7 +514,7 @@ window.ALGEBRA_QUESTIONS = (window.ALGEBRA_QUESTIONS || []).concat([
     type: "vector_spaces",
     subtype: "v_special_ops",
     tricks: ["polarization_trick"],
-    summary: "הוכחה: תת-מרחב $V$ של מטריצות עם $A^2=0 \\implies AB = -BA$",
+    summary: "הוכחה שאם $A^2=0$ לכל מטריצה בתת־המרחב, אז $AB=-BA$ לכל זוג מטריצות בו",
     question: "הוכיחו או הפריכו: יהי $V\\subset\\mathbb{R}^{n\\times n}$ תת-מרחב וקטורי כך שלכל $A\\in V$ מתקיים $A^2=0$. אזי לכל $A,B\\in V$ מתקיים $AB = -BA$.",
     hint: "מסגירות לחיבור $A+B \\in V$, לכן $(A+B)^2 = 0$ — פתח סוגריים!",
     solution: "**נכון.** יהיו $A,B\\in V$. מהנתון $A^2=0, B^2=0$, ומסגירות לחיבור $A+B\\in V$, לכן:\n$$0 = (A+B)^2 = A^2 + AB + BA + B^2 = AB + BA \\implies AB = -BA$$"
@@ -526,7 +526,7 @@ window.ALGEBRA_QUESTIONS = (window.ALGEBRA_QUESTIONS || []).concat([
     type: "vector_spaces",
     subtype: "v_subspace_check",
     tricks: ["subspace_counterexample", "subspace_closure"],
-    summary: "אמריקאית: איזו קבוצת פונקציות אינה תת-מרחב? ($f(x)=(f(x))^2$)",
+    summary: "אמריקאית: איזו קבוצת פונקציות אינה תת־מרחב?",
     question: "יהי $V$ מרחב הפונקציות הממשיות. הקבוצה שאינה תת-מרחב של $V$ היא:\nא. $f(x) = (f(x))^2$ ב. $f(x)=f(x^2)$ ג. $f'(x)=f(x)$ ד. $f(x)=f(-x)$ ה. $f(x)=-f(x)$.",
     hint: "חפש את התנאי הלא-ליניארי (ריבוע של $f(x)$)!",
     solution: "**תשובה נכונה: א' ($f(x) = (f(x))^2$).**\nהפונקציה הקבועה $f(x)\\equiv 1$ בקבוצה (כי $1=1^2$), אך $2f(x)\\equiv 2$ אינה בקבוצה (כי $2 \\neq 2^2 = 4$). כל שאר הסעיפים הם תנאים ליניאריים הומוגניים."
@@ -538,9 +538,9 @@ window.ALGEBRA_QUESTIONS = (window.ALGEBRA_QUESTIONS || []).concat([
     type: "span_dep_row",
     subtype: "r_span_dep",
     tricks: ["lin_dep_def_span"],
-    summary: "אמריקאית: $\\{u,v,w\\}$ פורשת $V \\implies \\{5u, 3v, -9w\\}$ פורשת $V$",
-    question: "יהי $V$ מרחב וקטורי מעל $F$ ו-$\\{u,v,w\\}$ קבוצה הפורשת את $V$. אזי:\nא. $v$ לא צירוף של $u,w$ ב. $\\{\\alpha u, \\alpha v, \\alpha w\\}$ פורשת לכל $\\alpha\\in F$ ג. $\\{u-v, v-u, w\\}$ פורשת ד. ההצגה יחידה ה. $\\{5u, 3v, -9w\\}$ פורשת את $V$.",
-    hint: "ב-ב' מה אם $\\alpha=0$? ב-ג' $v-u = -(u-v)$ אז מאבדים וקטור! ב-ה' כפל בסקלרים שונים מ-0 לא משנה את ה-span (מעל $\\mathbb{R}$ או שדה מאפיין $\\neq 2,3,5$).",
+    summary: "אמריקאית: תכונות של קבוצה פורשת",
+    question: "יהי $V$ מרחב וקטורי מעל שדה $F$, ותהי $\\{u,v,w\\}$ קבוצה הפורשת את $V$. איזו טענה נכונה בהכרח?\nא. אי אפשר לכתוב את $v$ כצירוף ליניארי של $u,w$.\nב. לכל $\\alpha\\in F$ הקבוצה $\\{\\alpha u,\\alpha v,\\alpha w\\}$ פורשת את $V$.\nג. הקבוצה $\\{u-v,v-u,w\\}$ פורשת את $V$.\nד. לכל $t\\in V$ יש הצגה יחידה מהצורה $t=\\alpha u+\\beta v+\\gamma w$ עם $\\alpha,\\beta,\\gamma\\in F$.\nה. הקבוצה $\\{5u,3v,-9w\\}$ פורשת את $V$.",
+    hint: "ב-ב' מה אם $\\alpha=0$? ב-ג' $v-u = -(u-v)$ אז מאבדים וקטור! ב-ה' כפל בסקלרים שונים מ-0 לא משנה את ה-span (מעל $\\mathbb{R}$ או שדה שהמאפיין שלו שונה מ־$2$, מ־$3$ ומ־$5$).",
     solution: "**תשובה נכונה: ה' (גם הקבוצה $\\{5u, 3v, -9w\\}$ פורשת את $V$).**\nלכל $t\\in V$, קיימים $a,b,c$ כך ש-$t = au + bv + cw = \\frac{a}{5}(5u) + \\frac{b}{3}(3v) - \\frac{c}{9}(-9w) \\in \\operatorname{Sp}\\{5u, 3v, -9w\\}$.\n(פסילת השאר: א' ו-ד' דורשים גם אי-תלות; ב' נכשל ב-$\\alpha=0$; ג' נכשל כי $u-v$ ו-$v-u$ תלויים)."
   },
   {
@@ -551,8 +551,8 @@ window.ALGEBRA_QUESTIONS = (window.ALGEBRA_QUESTIONS || []).concat([
     subtype: "v_subspace_check",
     tricks: ["subspace_counterexample", "subspace_closure", "subspace_sum_inter"],
     summary: "3 טענות נכון/לא נכון: פולינומים עם שורש ממשי, מתחלפות עם $B$, סימטריות $\\oplus$ משולשות עליונות",
-    question: "קבעו נכון / לא נכון:\n1. אוסף הפולינומים בעלי שורש ממשי הוא תת-מרחב.\n2. אוסף המטריצות $C\\in\\mathbb{R}^{3\\times 3}$ המתחלפות עם $B$ נתונה ($CB=BC$) הוא תת-מרחב.\n3. $U$ סימטריות, $W$ משולשות עליונות $\\implies \\mathbb{R}^{n\\times n} = U \\oplus W$.",
-    hint: "1: חבר $x+1$ ו-$x^2$! 2: בדוק 3 תכונות. 3: מה החיתוך $U\\cap W$? כל המטריצות האלכסוניות $\\neq \\{0\\}$!",
+    question: "קבעו לכל טענה אם היא נכונה או לא נכונה.\n1. אוסף הפולינומים בעלי שורש ממשי הוא תת־מרחב של מרחב הפולינומים.\n2. עבור מטריצה נתונה $B\\in\\mathbb{R}^{3\\times 3}$, אוסף המטריצות $C\\in\\mathbb{R}^{3\\times 3}$ המקיימות $CB=BC$ הוא תת־מרחב.\n3. יהי $V=\\mathbb{R}^{n\\times n}$. אם $U$ הוא מרחב המטריצות הסימטריות ב־$V$ ו־$W$ הוא מרחב המטריצות המשולשות העליונות ב־$V$, אז $V=U\\oplus W$.",
+    hint: "1. חברו את הפולינומים $x+1$ ו־$x^2$.\n2. בדקו את שלושת התנאים לתת־מרחב.\n3. אילו מטריצות שייכות לחיתוך $U\\cap W$? חשבו על מטריצות אלכסוניות.",
     solution: "1. **לא נכון.** $p(x)=x+1$ (שורש $-1$) ו-$q(x)=x^2$ (שורש $0$) בקבוצה, אך $p+q = x^2+x+1$ ללא שורש ממשי.\n2. **נכון.** $OB=BO$, $(C+D)B = CB+DB = BC+BD = B(C+D)$, $(\\alpha C)B = B(\\alpha C)$.\n3. **לא נכון.** החיתוך $U\\cap W$ הוא כל המטריצות האלכסוניות, שאינו $\\{O\\}$ (למשל $I_n \\in U\\cap W$), לכן הסכום אינו ישר."
   },
 
@@ -567,7 +567,7 @@ window.ALGEBRA_QUESTIONS = (window.ALGEBRA_QUESTIONS || []).concat([
     summary: "העתקה ליניארית $T:\\mathbb{R}^5\\to\\mathbb{R}^{2\\times 2}$ — גרעין, תמונה, חיתוך ודטרמיננטה",
     question: "תהי $T:\\mathbb{R}^5\\to\\mathbb{R}^{2\\times 2}$ מוגדרת ע\"י $T(a,b,c,d,e) = \\begin{pmatrix}a+b-c-2d & b-3c\\\\ a+2b-4c-2d & 3a+4b-6c-6d\\end{pmatrix}$.\nא-ב. מצאו בסיס וממד ל-$\\ker(T)$ ול-$\\operatorname{Im}(T)$.\nג. מצאו בסיס וממד ל-$\\ker(T)\\cap U$ כאשר $U$ מרחב פתרונות $\\{x+2z+2w+4t=0,\\ y+5z-t=0\\}$.\nד. האם קיימת ב-$\\operatorname{Im}(T)$ מטריצה סימטרית עם דטרמיננטה $-9$?",
     hint: "שים לב ש-$e$ לא מופיע בכלל! ובמטריצה התמונה, האיבר $(2,1)$ הוא סכום שורה 1, ו-$(2,2)$ הוא צירוף של שורה 1!",
-    solution: "א. נפתור $T(a,b,c,d,e)=0$. נדרג את המערכת ב-$a,b,c,d,e$:\n$a+b-c-2d=0,\\ b-3c=0 \\implies b=3c$, ואז $a = 2d-2c$. שתי המשוואות האחרות מתאפסות! $e$ חופשי.\nלכן $\\dim\\ker(T) = 3$, ובסיס לגרעין: $\\{(-2,3,1,0,0), (2,0,0,1,0), (0,0,0,0,1)\\}$.\nב. ממשפט הממדים $\\dim\\operatorname{Im}(T) = 5 - 3 = 2$. נציב $a=1$ (ושאר 0) ו-$b=1$ (ושאר 0):\nבסיס לתמונה: $\\left\\{\\begin{pmatrix}1&0\\\\1&3\\end{pmatrix}, \\begin{pmatrix}1&1\\\\2&4\\end{pmatrix}\\right\\}$ (או לאחר דירוג: $\\left\\{\\begin{pmatrix}1&0\\\\1&3\\end{pmatrix}, \\begin{pmatrix}0&1\\\\1&1\\end{pmatrix}\\right\\}$).\nג. נציב $x=-2c+2d, y=3c, z=c, w=d, t=e$ במשוואות $U$:\n1. $(-2c+2d)+2c+2d+4e=0 \\implies 4d+4e=0 \\implies e=-d$.\n2. $3c+5c-e=0 \\implies 8c=e=-d \\implies d=-8c, e=8c$.\nלכן $\\dim(\\ker(T)\\cap U) = 1$, ובסיס הוא $\\{(-18, 3, 1, -8, 8)\\}$.\nד. מטריצה כללית ב-$\\operatorname{Im}(T)$ היא $\\begin{pmatrix}\\alpha & \\beta\\\\ \\alpha+\\beta & 3\\alpha+\\beta\\end{pmatrix}$. היא סימטרית $\\iff \\beta = \\alpha+\\beta \\iff \\alpha = 0$. אז המטריצה היא $\\begin{pmatrix}0&\\beta\\\\\\beta&\\beta\\end{pmatrix}$, והדטרמיננטה שלה היא $-\\beta^2 = -9 \\implies \\beta = \\pm 3$. **כן, קיימת!** למשל $\\begin{pmatrix}0&3\\\\3&3\\end{pmatrix}$."
+    solution: "א. נפתור $T(a,b,c,d,e)=0$. נדרג את המערכת ב-$a,b,c,d,e$:\n$a+b-c-2d=0,\\ b-3c=0 \\implies b=3c$, ואז $a = 2d-2c$. שתי המשוואות האחרות מתאפסות! $e$ חופשי.\nלכן $\\dim\\ker(T) = 3$, ובסיס לגרעין: $\\{(-2,3,1,0,0), (2,0,0,1,0), (0,0,0,0,1)\\}$.\nב. ממשפט הממדים $\\dim\\operatorname{Im}(T) = 5 - 3 = 2$. נציב $a=1$ (ושאר 0) ו-$b=1$ (ושאר 0):\nבסיס לתמונה: $\\left\\{\\begin{pmatrix}1&0\\\\1&3\\end{pmatrix}, \\begin{pmatrix}1&1\\\\2&4\\end{pmatrix}\\right\\}$ (או לאחר דירוג: $\\left\\{\\begin{pmatrix}1&0\\\\1&3\\end{pmatrix}, \\begin{pmatrix}0&1\\\\1&1\\end{pmatrix}\\right\\}$).\nג. נציב $x=-2c+2d, y=3c, z=c, w=d, t=e$ במשוואות $U$:\n1. $(-2c+2d)+2c+2d+4e=0 \\implies 4d+4e=0 \\implies e=-d$.\n2. $3c+5c-e=0 \\implies 8c=e=-d \\implies d=-8c, e=8c$.\nלכן $\\dim(\\ker(T)\\cap U) = 1$, ובסיס הוא $\\{(-18, 3, 1, -8, 8)\\}$.\nד. מטריצה כללית ב-$\\operatorname{Im}(T)$ היא $\\begin{pmatrix}\\alpha & \\beta\\\\ \\alpha+\\beta & 3\\alpha+\\beta\\end{pmatrix}$. היא סימטרית אם ורק אם $\\beta = \\alpha+\\beta \\iff \\alpha = 0$. אז המטריצה היא $\\begin{pmatrix}0&\\beta\\\\\\beta&\\beta\\end{pmatrix}$, והדטרמיננטה שלה היא $-\\beta^2 = -9 \\implies \\beta = \\pm 3$. **כן, קיימת!** למשל $\\begin{pmatrix}0&3\\\\3&3\\end{pmatrix}$."
   },
   {
     id: "mid-5.2",
@@ -579,6 +579,6 @@ window.ALGEBRA_QUESTIONS = (window.ALGEBRA_QUESTIONS || []).concat([
     summary: "פולינום אופייני, לכסינות $P^{-1}AP=D$, דמיון והוכחת $C^{101}=C$",
     question: "תהי $A = \\begin{pmatrix}2&1&-2\\\\-1&4&-2\\\\-1&1&1\\end{pmatrix}$.\nא. מצאו פולינום אופייני, ע\"ע וריבויים אלגברי וגיאומטרי.\nב. הוכיחו ש-$A$ לכסינה ומצאו $P, D$.\nג. מצאו את כל $(\\alpha,\\beta,\\gamma)$ כך ש-$A$ דומה ל-$B = \\begin{pmatrix}3&\\gamma&6\\\\0&\\alpha&1\\\\0&0&\\beta\\end{pmatrix}$.\nד. תהי $C = A - 2I$. הוכיחו כי $C^{101} = C$.",
     hint: "הע\"ע הם $3$ (ריבוי 2) ו-$1$ (ריבוי 1)! ב-ד', הע\"ע של $C=A-2I$ הם $1$ ו-$-1$, ו-$1^{101}=1, (-1)^{101}=-1$!",
-    solution: "א. $p_A(\\lambda) = \\det(\\lambda I - A) = (\\lambda-1)(\\lambda-3)^2$.\n• $\\lambda = 1$ (ריבוי אלגברי $1$, גיאומטרי $1$): מרחב עצמי $\\operatorname{Sp}\\{(1,1,1)^T\\}$.\n• $\\lambda = 3$ (ריבוי אלגברי $2$): $A-3I = \\begin{pmatrix}-1&1&-2\\\\-1&1&-2\\\\-1&1&-2\\end{pmatrix}$ (דרגה $1$), לכן ריבוי גיאומטרי $3-1 = 2$, ובסיס $\\{(1,1,0)^T, (-2,0,1)^T\\}$.\nב. לכל ע\"ע הריבוי האלגברי שווה לגיאומטרי, לכן $A$ לכסינה עם $D = \\operatorname{diag}(1,3,3)$ ו-$P = \\begin{pmatrix}1&1&-2\\\\1&1&0\\\\1&0&1\\end{pmatrix}$.\nג. $B$ דומה ל-$A \\iff B$ לכסינה עם אותם ע\"ע ($1,3,3$). לכן $\\{\\alpha,\\beta\\} = \\{1,3\\}$:\n• אם $\\alpha=3, \\beta=1$: צריך $\\operatorname{rank}(B-3I)=1$. $B-3I = \\begin{pmatrix}0&\\gamma&6\\\\0&0&1\\\\0&0&-2\\end{pmatrix}$, דרגתה 1 $\\iff \\gamma = 0$.\n• אם $\\alpha=1, \\beta=3$: $B-3I = \\begin{pmatrix}0&\\gamma&6\\\\0&-2&1\\\\0&0&0\\end{pmatrix}$, דרגתה 1 $\\iff \\frac{\\gamma}{-2} = \\frac{6}{1} \\iff \\gamma = -12$.\nתשובה: $(3,1,0)$ ו-$(1,3,-12)$.\nד. $C = A-2I = P(D-2I)P^{-1} = P\\operatorname{diag}(-1,1,1)P^{-1}$. לכן $C^{101} = P\\operatorname{diag}((-1)^{101}, 1^{101}, 1^{101})P^{-1} = P\\operatorname{diag}(-1,1,1)P^{-1} = C$."
+    solution: "א. $p_A(\\lambda) = \\det(\\lambda I - A) = (\\lambda-1)(\\lambda-3)^2$.\n• $\\lambda = 1$ (ריבוי אלגברי $1$, גיאומטרי $1$): מרחב עצמי $\\operatorname{Sp}\\{(1,1,1)^T\\}$.\n• $\\lambda = 3$ (ריבוי אלגברי $2$): $A-3I = \\begin{pmatrix}-1&1&-2\\\\-1&1&-2\\\\-1&1&-2\\end{pmatrix}$ (דרגה $1$), לכן ריבוי גיאומטרי $3-1 = 2$, ובסיס $\\{(1,1,0)^T, (-2,0,1)^T\\}$.\nב. לכל ע\"ע הריבוי האלגברי שווה לגיאומטרי, לכן $A$ לכסינה עם $D = \\operatorname{diag}(1,3,3)$ ו-$P = \\begin{pmatrix}1&1&-2\\\\1&1&0\\\\1&0&1\\end{pmatrix}$.\nג. $B$ דומה ל־$A$ אם ורק אם $B$ לכסינה עם אותם ע\"ע ($1,3,3$). לכן $\\{\\alpha,\\beta\\} = \\{1,3\\}$:\n• אם $\\alpha=3, \\beta=1$: צריך $\\operatorname{rank}(B-3I)=1$. $B-3I = \\begin{pmatrix}0&\\gamma&6\\\\0&0&1\\\\0&0&-2\\end{pmatrix}$, דרגתה 1 אם ורק אם $\\gamma = 0$.\n• אם $\\alpha=1, \\beta=3$: $B-3I = \\begin{pmatrix}0&\\gamma&6\\\\0&-2&1\\\\0&0&0\\end{pmatrix}$, דרגתה 1 אם ורק אם $\\frac{\\gamma}{-2} = \\frac{6}{1} \\iff \\gamma = -12$.\nתשובה: $(3,1,0)$ ו-$(1,3,-12)$.\nד. $C = A-2I = P(D-2I)P^{-1} = P\\operatorname{diag}(-1,1,1)P^{-1}$. לכן $C^{101} = P\\operatorname{diag}((-1)^{101}, 1^{101}, 1^{101})P^{-1} = P\\operatorname{diag}(-1,1,1)P^{-1} = C$."
   }
 ]);

@@ -112,6 +112,34 @@ dialog details > div {
 .question-parts li > div {
   min-width: 0;
 }
+.math-run {
+  display: inline-flex;
+  direction: rtl;
+  unicode-bidi: isolate;
+  align-items: center;
+  vertical-align: middle;
+  max-width: 100%;
+  white-space: nowrap;
+}
+.math-run > span {
+  min-width: 0;
+}
+.math-run > span > .katex {
+  max-width: 100%;
+}
+.step-key {
+  display: inline-block;
+  text-align: center;
+  font-size: 0.92em;
+  font-weight: 700;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  min-width: 1.7em;
+  line-height: 1.6;
+  margin-inline-end: 0.18em;
+}
 @media (max-width: 600px) {
   .question-parts li {
     gap: 8px;

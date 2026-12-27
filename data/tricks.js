@@ -94,7 +94,7 @@ window.ALGEBRA_TAXONOMY = {
       type: "complex_poly",
       subtype: "c_conj_real_imag",
       when: "כשמבקשים להוכיח שביטוי מרוכב הוא ממשי או מדומה טהור.",
-      how: "מספר $u$ ממשי $\\iff \\bar{u} = u$; מדומה טהור $\\iff \\bar{u} = -u$ (לעיתים גם בודקים $u \\neq 0$ לפי ההגדרה, אך באלגברה 1/מ גם 0 נחשב מדומה טהור).",
+      how: "מספר $u$ ממשי אם ורק אם $\\bar{u} = u$; מדומה טהור אם ורק אם $\\bar{u} = -u$ (לעיתים גם בודקים $u \\neq 0$ לפי ההגדרה, אך באלגברה 1/מ גם 0 נחשב מדומה טהור).",
       pitfall: "לא לפתוח מיד ל-$x+iy$ אם אפשר פשוט להצמיד את כל השבר בשורה אחת!"
     },
     "unit_circle_inv": {
@@ -181,7 +181,7 @@ window.ALGEBRA_TAXONOMY = {
       type: "matrices",
       subtype: "m_trace_sym",
       when: "בשאלות עם עקבה, $AB - BA$, או $AA^T = 0$ / $\\operatorname{tr}(AA^T) = 0$.",
-      how: "משתמשים ב-$\\operatorname{tr}(AB) = \\operatorname{tr}(BA)$, ובזהות המפתח $\\operatorname{tr}(AA^T) = \\sum_{i,j} a_{ij}^2$. מעל $\\mathbb{R}$ סכום ריבועים הוא 0 $\\iff A = 0$.",
+      how: "משתמשים ב-$\\operatorname{tr}(AB) = \\operatorname{tr}(BA)$, ובזהות המפתח $\\operatorname{tr}(AA^T) = \\sum_{i,j} a_{ij}^2$. מעל $\\mathbb{R}$ סכום ריבועים הוא 0 אם ורק אם $A = 0$.",
       pitfall: "מעל $\\mathbb{C}$ זה **לא נכון**! דוגמה נגדית: $A = \\begin{pmatrix}1 & i\\\\0 & 0\\end{pmatrix}$ מקיימת $AA^T = 0$."
     },
     "trace_2x2_scalar": {
@@ -242,7 +242,7 @@ window.ALGEBRA_TAXONOMY = {
       type: "linear_systems",
       subtype: "s_parametric",
       when: "קביעת קיום פתרון, מספר דרגות חופש, כתיבת פתרון כללי, או תנאי נוסף (כמו $y=2$ או $x=1$).",
-      how: "אין פתרון $\\iff r(A) < r(A|b)$. פתרון יחיד $\\iff r(A)=r(A|b)=n$. אינסוף פתרונות $\\iff r(A)=r(A|b) < n$, ומספר דרגות החופש הוא $n - r(A)$. (ולעולם אין \"בדיוק שני פתרונות\" מעל $\\mathbb{R}$!).",
+      how: "אין פתרון אם ורק אם $r(A) < r(A|b)$. פתרון יחיד אם ורק אם $r(A)=r(A|b)=n$. אינסוף פתרונות אם ורק אם $r(A)=r(A|b) < n$, ומספר דרגות החופש הוא $n - r(A)$. (ולעולם אין \"בדיוק שני פתרונות\" מעל $\\mathbb{R}$!).",
       pitfall: "אם $m < n$ (פחות משוואות מנעלמים) — לעולם אין פתרון יחיד!"
     },
     "rank_m_n_theory": {
@@ -251,7 +251,7 @@ window.ALGEBRA_TAXONOMY = {
       type: "linear_systems",
       subtype: "s_theory_rank",
       when: "שאלות תאורטיות: \"לכל $b \\in \\mathbb{R}^m$ יש פתרון\", \"אין פתרון ל-$b_1$ ואינסוף ל-$b_2$\".",
-      how: "קיום פתרון לכל $b\\in\\mathbb{R}^m \\iff r(A) = m$. פתרון יחיד להומוגנית $\\iff r(A) = n$. אין פתרון ל-$b_1 \\Rightarrow r < m$; אינסוף ל-$b_2 \\Rightarrow r < n$.",
+      how: "למערכת $Ax=b$ יש פתרון לכל $b\\in\\mathbb{R}^m$ אם ורק אם $r(A)=m$. למערכת ההומוגנית יש פתרון יחיד אם ורק אם $r(A)=n$. אם אין פתרון עבור $b_1$, אז $r(A)<m$. אם יש אינסוף פתרונות עבור $b_2$, אז $r(A)<n$.",
       pitfall: "לא להניח ש-$A$ ריבועית אלא אם כתוב במפורש $n\\times n$!"
     },
     "affine_col_combo": {
@@ -260,7 +260,7 @@ window.ALGEBRA_TAXONOMY = {
       type: "linear_systems",
       subtype: "s_theory_rank",
       when: "צירוף ליניארי של פתרונות של $Ax=b$ (כמו $3v_1-4v_2+2v_3$), או מערכת שבה $b$ הוא הפרש עמודות של $A$.",
-      how: "אם $Av_i = b$ אז $A(\\sum \\alpha_i v_i) = (\\sum \\alpha_i)b$, ולכן זה פתרון $\\iff \\sum \\alpha_i = 1$. אם $b = C_2 - C_n$, אז $x = e_2 - e_n$ הוא פתרון מיידי!",
+      how: "אם $Av_i = b$ אז $A(\\sum \\alpha_i v_i) = (\\sum \\alpha_i)b$, ולכן זה פתרון אם ורק אם $\\sum \\alpha_i = 1$. אם $b = C_2 - C_n$, אז $x = e_2 - e_n$ הוא פתרון מיידי!",
       pitfall: "לא לשכוח לבדוק שסכום המקדמים הוא בדיוק 1 (ולא 0)."
     },
 
@@ -327,12 +327,12 @@ window.ALGEBRA_TAXONOMY = {
 
     // --- 5. פרישה, תלות ומרחב שורה ---
     "row_equiv_rref": {
-      name: "שקילות שורה $\\iff$ אותו מרחב שורה $\\iff$ אותה RREF",
+      name: "שקילות שורה, מרחב השורה והצורה הקנונית",
       plainName: "שקילות שורה, מרחב שורה וצורה קנונית (RREF)",
       type: "span_dep_row",
       subtype: "r_row_equiv",
       when: "שואלים האם שתי מטריצות שקולות שורה (או לאילו פרמטרים $a,b,c,t$ הן שקולות שורה).",
-      how: "מדרגים את שתי המטריצות לצורה קנונית (RREF) ומשווים! שתי מטריצות מאותו סדר שקולות שורה $\\iff$ יש להן אותה צורה קנונית $\\iff$ יש להן אותו מרחב שורה.",
+      how: "מדרגים את שתי המטריצות לצורה קנונית (RREF) ומשווים. שתי מטריצות מאותו סדר שקולות שורה אם ורק אם יש להן אותה צורה קנונית, או באופן שקול, אותו מרחב שורה.",
       pitfall: "אותה דרגה **לא** מספיקה לשקילות שורה! (דוגמה: $\\begin{pmatrix}1&0\\\\0&0\\end{pmatrix}$ ו-$\\begin{pmatrix}0&1\\\\0&0\\end{pmatrix}$)."
     },
     "rref_classification": {

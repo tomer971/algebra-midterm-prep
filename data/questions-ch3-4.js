@@ -11,7 +11,7 @@ window.ALGEBRA_QUESTIONS = (window.ALGEBRA_QUESTIONS || []).concat([
     summary: "מערכת $4\\times 4$ עם פרמטר $k$ — דירוג, קיום פתרון ופתרון כללי",
     question: "נתונה מערכת המשוואות מעל $\\mathbb{R}$ עם פרמטר $k$:\n$$\\begin{cases} x_1 + 2x_2 + kx_3 + x_4 = 1 \\\\ 2x_1 + 5x_2 + 3kx_3 + 3x_4 = k+2 \\\\ 4x_1 + 8x_2 + 4kx_3 + (k^2-5)x_4 = k+1 \\\\ x_1 + 2x_2 + 2kx_3 + 2x_4 = 2 \\end{cases}$$\nא. הבא את המטריצה המורחבת לצורה מדורגת.\nב. לאילו ערכי $k$ אין פתרון?\nג. לאילו ערכי $k$ יש פתרון יחיד?\nד. לאילו ערכי $k$ יש אינסוף פתרונות? רשום פתרון כללי.",
     hint: "בצע $R_2-2R_1, R_3-4R_1, R_4-R_1$ — כל השורה השלישית מצטמצמת מיד ל-$(k^2-9)x_4 = k-3$!",
-    solution: "א. נדרג את המטריצה המורחבת:\n$$\\left(\\begin{array}{cccc|c} 1 & 2 & k & 1 & 1 \\\\ 2 & 5 & 3k & 3 & k+2 \\\\ 4 & 8 & 4k & k^2-5 & k+1 \\\\ 1 & 2 & 2k & 2 & 2 \\end{array}\\right) \\xrightarrow{\\substack{R_2-2R_1\\\\R_3-4R_1\\\\R_4-R_1}} \\left(\\begin{array}{cccc|c} 1 & 2 & k & 1 & 1 \\\\ 0 & 1 & k & 1 & k \\\\ 0 & 0 & 0 & k^2-9 & k-3 \\\\ 0 & 0 & k & 1 & 1 \\end{array}\\right)$$\nנחליף $R_3 \\leftrightarrow R_4$:\n$$\\left(\\begin{array}{cccc|c} 1 & 2 & k & 1 & 1 \\\\ 0 & 1 & k & 1 & k \\\\ 0 & 0 & k & 1 & 1 \\\\ 0 & 0 & 0 & (k-3)(k+3) & k-3 \\end{array}\\right)$$\nנבדוק מקרי קצה ($k=0, 3, -3$):\n• **$k = -3$**: שורה 4 היא $(0,0,0,0 \\mid -6)$ — סתירה! **אין פתרון**.\n• **$k = 0$**: שורה 3 היא $x_4 = 1$, שורה 4 היא $-9x_4 = -3 \\implies x_4 = 1/3$ — סתירה! **אין פתרון**.\n• **$k = 3$**: שורה 4 מתאפסת! נשארים 3 מובילים ($x_1, x_2, x_3$) ו-$x_4 = t$ חופשי — **אינסוף פתרונות**.\n• **$k \\notin \\{0, 3, -3\\}$**: 4 מובילים — **פתרון יחיד**.\n\nסיכום:\nב. אין פתרון: $k = 0$ או $k = -3$.\nג. פתרון יחיד: $k \\neq 0, 3, -3$.\nד. אינסוף פתרונות: $k = 3$. נציב $k=3$ ו-$x_4 = t$: מהשורה ה-3: $3x_3 + t = 1 \\implies x_3 = \\frac{1-t}{3}$; מהשורה ה-2: $x_2 + 3x_3 + t = 3 \\implies x_2 = 2$; מהשורה ה-1: $x_1 + 4 + 1 = 1 \\implies x_1 = -4$.\nהפתרון הכללי: $(x_1, x_2, x_3, x_4) = \\left(-4, 2, \\frac{1-t}{3}, t\\right),\\ t\\in\\mathbb{R}$."
+    solution: "א. נדרג את המטריצה המורחבת:\n$$\\left(\\begin{array}{cccc|c} 1 & 2 & k & 1 & 1 \\\\ 2 & 5 & 3k & 3 & k+2 \\\\ 4 & 8 & 4k & k^2-5 & k+1 \\\\ 1 & 2 & 2k & 2 & 2 \\end{array}\\right)$$\nנבצע את פעולות השורה $R_2 \\leftarrow R_2-2R_1$, $R_3 \\leftarrow R_3-4R_1$, $R_4 \\leftarrow R_4-R_1$ ונקבל\n$$\\left(\\begin{array}{cccc|c} 1 & 2 & k & 1 & 1 \\\\ 0 & 1 & k & 1 & k \\\\ 0 & 0 & 0 & k^2-9 & k-3 \\\\ 0 & 0 & k & 1 & 1 \\end{array}\\right)$$\nנחליף $R_3 \\leftrightarrow R_4$:\n$$\\left(\\begin{array}{cccc|c} 1 & 2 & k & 1 & 1 \\\\ 0 & 1 & k & 1 & k \\\\ 0 & 0 & k & 1 & 1 \\\\ 0 & 0 & 0 & (k-3)(k+3) & k-3 \\end{array}\\right)$$\nנבדוק מקרי קצה ($k=0, 3, -3$):\n• **$k = -3$**: שורה 4 היא $(0,0,0,0 \\mid -6)$ — סתירה! **אין פתרון**.\n• **$k = 0$**: שורה 3 היא $x_4 = 1$, שורה 4 היא $-9x_4 = -3 \\implies x_4 = 1/3$ — סתירה! **אין פתרון**.\n• **$k = 3$**: שורה 4 מתאפסת! נשארים 3 מובילים ($x_1, x_2, x_3$) ו-$x_4 = t$ חופשי — **אינסוף פתרונות**.\n• **$k \\notin \\{0, 3, -3\\}$**: 4 מובילים — **פתרון יחיד**.\n\nסיכום:\nב. אין פתרון: $k = 0$ או $k = -3$.\nג. פתרון יחיד: $k \\neq 0, 3, -3$.\nד. אינסוף פתרונות: $k = 3$. נציב $k=3$ ו-$x_4 = t$: מהשורה ה-3: $3x_3 + t = 1 \\implies x_3 = \\frac{1-t}{3}$; מהשורה ה-2: $x_2 + 3x_3 + t = 3 \\implies x_2 = 2$; מהשורה ה-1: $x_1 + 4 + 1 = 1 \\implies x_1 = -4$.\nהפתרון הכללי: $(x_1, x_2, x_3, x_4) = \\left(-4, 2, \\frac{1-t}{3}, t\\right),\\ t\\in\\mathbb{R}$."
   },
   {
     id: "ch3-2",
@@ -23,7 +23,7 @@ window.ALGEBRA_QUESTIONS = (window.ALGEBRA_QUESTIONS || []).concat([
     summary: "מערכת $4\\times 4$ עם פרמטרים $\\alpha, \\beta$",
     question: "נתונה המערכת:\n$$\\begin{cases} x + \\alpha y + \\beta z + \\alpha w = \\beta \\\\ x + (\\alpha+1)y + (\\beta+\\alpha)z + (\\beta+\\alpha)w = \\beta+\\alpha \\\\ \\alpha x + \\alpha^2 y + (1+\\alpha\\beta)z + (\\alpha+\\alpha^2)w = \\beta+\\alpha\\beta \\\\ 2x + (2\\alpha+1)y + (\\alpha+2\\beta)z + \\alpha w = 2\\beta - 2\\alpha - \\alpha\\beta \\end{cases}$$\nא. לאילו $\\alpha, \\beta$ יש פתרון יחיד? ב. אין פתרון? ג. אינסוף פתרונות? ד. פתרון כללי במקרי אינסוף.",
     hint: "בצע $R_2-R_1$, $R_3-\\alpha R_1$, $R_4-2R_1$ ואז $R_4-R_2$ — המטריצה הופכת למשולשית נקייה מאוד!",
-    solution: "נדרג:\n$$\\xrightarrow{\\substack{R_2-R_1\\\\R_3-\\alpha R_1\\\\R_4-2R_1}} \\left(\\begin{array}{cccc|c} 1 & \\alpha & \\beta & \\alpha & \\beta \\\\ 0 & 1 & \\alpha & \\beta & \\alpha \\\\ 0 & 0 & 1 & \\alpha & \\beta \\\\ 0 & 1 & \\alpha & -\\alpha & -2\\alpha-\\alpha\\beta \\end{array}\\right) \\xrightarrow{R_4-R_2} \\left(\\begin{array}{cccc|c} 1 & \\alpha & \\beta & \\alpha & \\beta \\\\ 0 & 1 & \\alpha & \\beta & \\alpha \\\\ 0 & 0 & 1 & \\alpha & \\beta \\\\ 0 & 0 & 0 & -(\\alpha+\\beta) & -\\alpha(3+\\beta) \\end{array}\\right)$$\nננתח לפי שורה 4: $-(\\alpha+\\beta)w = -\\alpha(3+\\beta)$:\nא. **פתרון יחיד**: $\\alpha + \\beta \\neq 0$ (כלומר $\\beta \\neq -\\alpha$).\nב. **אין פתרון**: $\\alpha + \\beta = 0$ וגם $\\alpha(3+\\beta) \\neq 0$, כלומר $\\beta = -\\alpha$ ו-$\\alpha \\neq 0, 3$.\nג. **אינסוף פתרונות**: $\\alpha + \\beta = 0$ וגם $\\alpha(3+\\beta) = 0$, כלומר שני מקרים: (1) $\\alpha=0, \\beta=0$, או (2) $\\alpha=3, \\beta=-3$.\nד. פתרון כללי (עם $w = t \\in \\mathbb{R}$):\n• עבור $\\alpha=0, \\beta=0$: $z=0, y=0, x=0 \\implies (0,0,0,t)$.\n• עבור $\\alpha=3, \\beta=-3$: $z = -3 - 3t$, $y = 3 - 3(-3-3t) + 3t = 12 + 12t$, $x = -3 - 3(12+12t) + 3(-3-3t) - 3t = -48 - 48t$, כלומר $(-48-48t, 12+12t, -3-3t, t)$."
+    solution: "נבצע את פעולות השורה $R_2 \\leftarrow R_2-R_1$, $R_3 \\leftarrow R_3-\\alpha R_1$, $R_4 \\leftarrow R_4-2R_1$ ונקבל\n$$\\left(\\begin{array}{cccc|c} 1 & \\alpha & \\beta & \\alpha & \\beta \\\\ 0 & 1 & \\alpha & \\beta & \\alpha \\\\ 0 & 0 & 1 & \\alpha & \\beta \\\\ 0 & 1 & \\alpha & -\\alpha & -2\\alpha-\\alpha\\beta \\end{array}\\right)$$\nכעת נבצע את פעולת השורה $R_4 \\leftarrow R_4-R_2$ ונקבל\n$$\\left(\\begin{array}{cccc|c} 1 & \\alpha & \\beta & \\alpha & \\beta \\\\ 0 & 1 & \\alpha & \\beta & \\alpha \\\\ 0 & 0 & 1 & \\alpha & \\beta \\\\ 0 & 0 & 0 & -(\\alpha+\\beta) & -\\alpha(3+\\beta) \\end{array}\\right)$$\nננתח לפי שורה 4: $-(\\alpha+\\beta)w = -\\alpha(3+\\beta)$:\nא. **פתרון יחיד**: $\\alpha + \\beta \\neq 0$ (כלומר $\\beta \\neq -\\alpha$).\nב. **אין פתרון**: $\\alpha + \\beta = 0$ וגם $\\alpha(3+\\beta) \\neq 0$, כלומר $\\beta = -\\alpha$ ו-$\\alpha \\neq 0, 3$.\nג. **אינסוף פתרונות**: $\\alpha + \\beta = 0$ וגם $\\alpha(3+\\beta) = 0$, כלומר שני מקרים: (1) $\\alpha=0, \\beta=0$, או (2) $\\alpha=3, \\beta=-3$.\nד. פתרון כללי (עם $w = t \\in \\mathbb{R}$):\n• עבור $\\alpha=0, \\beta=0$: $z=0, y=0, x=0 \\implies (0,0,0,t)$.\n• עבור $\\alpha=3, \\beta=-3$: $z = -3 - 3t$, $y = 3 - 3(-3-3t) + 3t = 12 + 12t$, $x = -3 - 3(12+12t) + 3(-3-3t) - 3t = -48 - 48t$, כלומר $(-48-48t, 12+12t, -3-3t, t)$."
   },
   {
     id: "ch3-3",
@@ -35,7 +35,7 @@ window.ALGEBRA_QUESTIONS = (window.ALGEBRA_QUESTIONS || []).concat([
     summary: "מערכת $3\\times 4$ עם פרמטר $a$ — דרגות חופש 1, 2, 3",
     question: "נתונה מערכת בנעלמים $x,y,z,t$ עם פרמטר ממשי $a$:\n$$\\begin{cases} x + ay + 2az = 1 \\\\ 3x + 3ay + (2+3a)z + (a+1)t = 4 \\\\ 3x + 3ay + (2+3a)z + (a^2-1)t = a^2-3a \\end{cases}$$\nעבור אילו ערכי $a$: א. אין פתרון? ב. פתרון יחיד? ג. אינסוף עם 1 ד\"ח? ד. 2 ד\"ח? ה. 3 ד\"ח? ו. מצא פתרון כללי כשיש 2 ד\"ח.",
     hint: "יש 3 משוואות ב-4 נעלמים, ולכן לעולם אין פתרון יחיד! בצע $R_2-3R_1$ ו-$R_3-R_2$.",
-    solution: "נדרג:\n$$\\left(\\begin{array}{cccc|c} 1 & a & 2a & 0 & 1 \\\\ 3 & 3a & 2+3a & a+1 & 4 \\\\ 3 & 3a & 2+3a & a^2-1 & a^2-3a \\end{array}\\right) \\xrightarrow{\\substack{R_2-3R_1\\\\R_3-R_2}} \\left(\\begin{array}{cccc|c} 1 & a & 2a & 0 & 1 \\\\ 0 & 0 & 2-3a & a+1 & 1 \\\\ 0 & 0 & 0 & (a+1)(a-2) & (a-4)(a+1) \\end{array}\\right)$$\nנבדוק מקרי קצה:\n• **$a = 2$**: שורה 3 היא $(0,0,0,0 \\mid -6)$ — **אין פתרון**.\n• **$a = -1$**: שורה 3 מתאפסת! שורה 2 היא $5z = 1 \\implies r(A)=r(A|b)=2$, לכן **$4-2 = 2$ דרגות חופש**.\n• **$a = 2/3$**: שורה 3 נותנת $t$ יחיד, שורה 2 נותנת $\\frac{5}{3}t = 1 \\implies t = 3/5$, אך משורה 3: $(\\frac{5}{3})(-\\frac{4}{3})t = (-\\frac{10}{3})(\\frac{5}{3}) \\implies t = \\frac{5}{2} \\neq \\frac{3}{5}$ — סתירה! **אין פתרון**.\n• **$a \\notin \\{2, -1, 2/3\\}$**: 3 מובילים ($x, z, t$), ולכן $r=3$, כלומר **1 דרגת חופש**.\n\nסיכום: א. $a=2$ או $a=2/3$. ב. אף $a$ (פחות משוואות מנעלמים). ג. $a \\neq -1, 2, 2/3$. ד. $a = -1$. ה. אף $a$ (הדרגה תמיד $\\ge 2$).\nו. עבור $a=-1$: $z = 1/5$, $x = 1 + y + 2/5 = \\frac{7}{5} + y$, ו-$y,t\\in\\mathbb{R}$ חופשיים: $\\left(\\frac{7}{5}+y, y, \\frac{1}{5}, t\\right)$."
+    solution: "נדרג:\n$$\\left(\\begin{array}{cccc|c} 1 & a & 2a & 0 & 1 \\\\ 3 & 3a & 2+3a & a+1 & 4 \\\\ 3 & 3a & 2+3a & a^2-1 & a^2-3a \\end{array}\\right)$$\nנבצע את פעולות השורה $R_3 \\leftarrow R_3-R_2$, $R_2 \\leftarrow R_2-3R_1$ ונקבל\n$$\\left(\\begin{array}{cccc|c} 1 & a & 2a & 0 & 1 \\\\ 0 & 0 & 2-3a & a+1 & 1 \\\\ 0 & 0 & 0 & (a+1)(a-2) & (a-4)(a+1) \\end{array}\\right)$$\nנבדוק מקרי קצה:\n• **$a = 2$**: שורה 3 היא $(0,0,0,0 \\mid -6)$ — **אין פתרון**.\n• **$a = -1$**: שורה 3 מתאפסת! שורה 2 היא $5z = 1 \\implies r(A)=r(A|b)=2$, לכן **$4-2 = 2$ דרגות חופש**.\n• **$a = 2/3$**: שורה 3 נותנת $t$ יחיד, שורה 2 נותנת $\\frac{5}{3}t = 1 \\implies t = 3/5$, אך משורה 3: $(\\frac{5}{3})(-\\frac{4}{3})t = (-\\frac{10}{3})(\\frac{5}{3}) \\implies t = \\frac{5}{2} \\neq \\frac{3}{5}$ — סתירה! **אין פתרון**.\n• **$a \\notin \\{2, -1, 2/3\\}$**: 3 מובילים ($x, z, t$), ולכן $r=3$, כלומר **1 דרגת חופש**.\n\nסיכום: א. $a=2$ או $a=2/3$. ב. אף $a$ (פחות משוואות מנעלמים). ג. $a \\neq -1, 2, 2/3$. ד. $a = -1$. ה. אף $a$ (הדרגה היא תמיד לפחות $2$).\nו. עבור $a=-1$: $z = 1/5$, $x = 1 + y + 2/5 = \\frac{7}{5} + y$, ו-$y,t\\in\\mathbb{R}$ חופשיים: $\\left(\\frac{7}{5}+y, y, \\frac{1}{5}, t\\right)$."
   },
   {
     id: "ch3-4",
@@ -47,7 +47,7 @@ window.ALGEBRA_QUESTIONS = (window.ALGEBRA_QUESTIONS || []).concat([
     summary: "מערכת $Ax=c$ עם פרמטרים $a,b$ ובדיקת $\\operatorname{rank}A = 1$",
     question: "יהיו $A = \\begin{pmatrix}1 & -1 & 1\\\\ a & 1 & -1\\\\ 1 & -4 & b\\end{pmatrix}$, $c = \\begin{pmatrix}b-2\\\\ -a\\\\ 2b\\end{pmatrix}$.\nא. עבור אילו $a,b$ יש פתרון יחיד?\nב. עבור אילו $a,b$ יש אינסוף פתרונות? רשום אוסף פתרונות לכל זוג.\nג. האם קיימים $a,b$ כך ש-$\\operatorname{rank}A = 1$?",
     hint: "בצע $R_2-aR_1, R_3-R_1$ ואז שים לב שהעמודה השנייה נותנת מוביל $(1+a)$ בשורה 2 ו-$-3$ בשורה 3! החלף $R_2 \\leftrightarrow R_3$ כדי להימנע מחלוקה ב-$1+a$.",
-    solution: "נדרג את $(A|c)$:\n$$\\left(\\begin{array}{ccc|c} 1 & -1 & 1 & b-2 \\\\ a & 1 & -1 & -a \\\\ 1 & -4 & b & 2b \\end{array}\\right) \\xrightarrow{\\substack{R_2-aR_1\\\\R_3-R_1}} \\left(\\begin{array}{ccc|c} 1 & -1 & 1 & b-2 \\\\ 0 & 1+a & -(1+a) & -a(b-1) \\\\ 0 & -3 & b-1 & b+2 \\end{array}\\right)$$\nנחליף $R_2 \\leftrightarrow R_3$ ונבצע $R_3 \\leftarrow 3R_3 + (1+a)R_2$:\n$$\\left(\\begin{array}{ccc|c} 1 & -1 & 1 & b-2 \\\\ 0 & -3 & b-1 & b+2 \\\\ 0 & 0 & (1+a)(b-4) & (b-1)(1-2a)+3 \\end{array}\\right)$$\nנשים לב: $(1+a)(b+2) - 3a(b-1) = b+2+ab+2a-3ab+3a = b+2+5a-2ab$.\nא. **פתרון יחיד**: $(1+a)(b-4) \\neq 0$, כלומר $a \\neq -1$ וגם $b \\neq 4$.\nב. **אינסוף פתרונות**: כאשר $(1+a)(b-4) = 0$ וגם $b+2+5a-2ab = 0$:\n• מקרה 1: $a = -1 \\implies b + 2 - 5 + 2b = 0 \\implies 3b = 3 \\implies b = 1$. אז $R_2: -3y = 3 \\implies y = -1$, ו-$x = -1 + y - z = -2 - z$. הפתרון: $(-2-z, -1, z)$.\n• מקרה 2: $b = 4 \\implies 4 + 2 + 5a - 8a = 0 \\implies 3a = 6 \\implies a = 2$. אז $R_2: -3y + 3z = 6 \\implies y = z - 2$, ו-$x = 2 + y - z = 0$. הפתרון: $(0, z-2, z)$.\nג. **לא קיימים!** בשורה 2 (לאחר הפחתת $R_1$ מ-$R_3$) האיבר $(2,2)$ הוא $-3 \\neq 0$ בלתי תלוי ב-$a,b$, לכן תמיד יש לפחות שני מובילים: $\\operatorname{rank} A \\ge 2$ לכל $a,b$."
+    solution: "נדרג את $(A|c)$:\n$$\\left(\\begin{array}{ccc|c} 1 & -1 & 1 & b-2 \\\\ a & 1 & -1 & -a \\\\ 1 & -4 & b & 2b \\end{array}\\right)$$\nנבצע את פעולות השורה $R_2 \\leftarrow R_2-aR_1$, $R_3 \\leftarrow R_3-R_1$ ונקבל\n$$\\left(\\begin{array}{ccc|c} 1 & -1 & 1 & b-2 \\\\ 0 & 1+a & -(1+a) & -a(b-1) \\\\ 0 & -3 & b-1 & b+2 \\end{array}\\right)$$\nנחליף $R_2 \\leftrightarrow R_3$ ונבצע $R_3 \\leftarrow 3R_3 + (1+a)R_2$:\n$$\\left(\\begin{array}{ccc|c} 1 & -1 & 1 & b-2 \\\\ 0 & -3 & b-1 & b+2 \\\\ 0 & 0 & (1+a)(b-4) & (b-1)(1-2a)+3 \\end{array}\\right)$$\nנשים לב: $(1+a)(b+2) - 3a(b-1) = b+2+ab+2a-3ab+3a = b+2+5a-2ab$.\nא. **פתרון יחיד**: $(1+a)(b-4) \\neq 0$, כלומר $a \\neq -1$ וגם $b \\neq 4$.\nב. **אינסוף פתרונות**: כאשר $(1+a)(b-4) = 0$ וגם $b+2+5a-2ab = 0$:\n• מקרה 1: $a = -1 \\implies b + 2 - 5 + 2b = 0 \\implies 3b = 3 \\implies b = 1$. אז $R_2: -3y = 3 \\implies y = -1$, ו-$x = -1 + y - z = -2 - z$. הפתרון: $(-2-z, -1, z)$.\n• מקרה 2: $b = 4 \\implies 4 + 2 + 5a - 8a = 0 \\implies 3a = 6 \\implies a = 2$. אז $R_2: -3y + 3z = 6 \\implies y = z - 2$, ו-$x = 2 + y - z = 0$. הפתרון: $(0, z-2, z)$.\nג. **לא קיימים!** בשורה 2 (לאחר הפחתת $R_1$ מ-$R_3$) האיבר $(2,2)$ הוא $-3 \\neq 0$ בלתי תלוי ב-$a,b$, לכן תמיד יש לפחות שני מובילים: $\\operatorname{rank} A \\ge 2$ לכל $a,b$."
   },
   {
     id: "ch3-5",
@@ -59,7 +59,7 @@ window.ALGEBRA_QUESTIONS = (window.ALGEBRA_QUESTIONS || []).concat([
     summary: "מערכת $3\\times 3$ עם פרמטרים $a,b$ ומציאת פתרונות ל-$a=1, b=-1$",
     question: "נתונה המערכת מעל $\\mathbb{R}$ עם פרמטרים $a,b$:\n$$\\begin{cases} x + y + az = 0 \\\\ -x - 2y + abz = b+1 \\\\ 2x + 3y + (a-ab)z = -2b-1 \\end{cases}$$\nא. עבור אילו ערכי $a,b$ יש: (i) אינסוף פתרונות (ודרגות חופש), (ii) אין פתרון, (iii) פתרון יחיד.\nב. מצא את כל הפתרונות כאשר $a=1, b=-1$.",
     hint: "בצע $R_2+R_1, R_3-2R_1$ ואז $R_3+R_2$. שים לב שהמקדם של $z$ בשורה 3 הוא פשוט $0$?! לא, בדוק בזהירות: $a(b+1) + (-a-ab) = 0$!",
-    solution: "נדרג:\n$$\\left(\\begin{array}{ccc|c} 1 & 1 & a & 0 \\\\ -1 & -2 & ab & b+1 \\\\ 2 & 3 & a-ab & -2b-1 \\end{array}\\right) \\xrightarrow{\\substack{R_2+R_1\\\\R_3-2R_1}} \\left(\\begin{array}{ccc|c} 1 & 1 & a & 0 \\\\ 0 & -1 & a(b+1) & b+1 \\\\ 0 & 1 & -a(b+1) & -2b-1 \\end{array}\\right) \\xrightarrow{R_3+R_2} \\left(\\begin{array}{ccc|c} 1 & 1 & a & 0 \\\\ 0 & -1 & a(b+1) & b+1 \\\\ 0 & 0 & 0 & -b \\end{array}\\right)$$\nמדהים! שורה 3 היא $0\\cdot z = -b$!\nא.\n(iii) **פתרון יחיד**: אף זוג $(a,b)$ (תמיד $r(A) = 2 < 3$).\n(ii) **אין פתרון**: $b \\neq 0$ (לכל $a\\in\\mathbb{R}$).\n(i) **אינסוף פתרונות**: $b = 0$ ולכל $a\\in\\mathbb{R}$, תמיד עם $3-2 = 1$ דרגת חופש.\nב. עבור $a=1, b=-1$: מאחר ש-$b = -1 \\neq 0$, **אין למערכת פתרון** (קבוצת הפתרונות $\\emptyset$)."
+    solution: "נדרג:\n$$\\left(\\begin{array}{ccc|c} 1 & 1 & a & 0 \\\\ -1 & -2 & ab & b+1 \\\\ 2 & 3 & a-ab & -2b-1 \\end{array}\\right)$$\nנבצע את פעולות השורה $R_2 \\leftarrow R_2+R_1$, $R_3 \\leftarrow R_3-2R_1$ ונקבל\n$$\\left(\\begin{array}{ccc|c} 1 & 1 & a & 0 \\\\ 0 & -1 & a(b+1) & b+1 \\\\ 0 & 1 & -a(b+1) & -2b-1 \\end{array}\\right)$$\nכעת נבצע את פעולת השורה $R_3 \\leftarrow R_3+R_2$ ונקבל\n$$\\left(\\begin{array}{ccc|c} 1 & 1 & a & 0 \\\\ 0 & -1 & a(b+1) & b+1 \\\\ 0 & 0 & 0 & -b \\end{array}\\right)$$\nמדהים! שורה 3 היא $0\\cdot z = -b$!\nא.\n(iii) **פתרון יחיד**: אף זוג $(a,b)$ (תמיד $r(A) = 2 < 3$).\n(ii) **אין פתרון**: $b \\neq 0$ (לכל $a\\in\\mathbb{R}$).\n(i) **אינסוף פתרונות**: $b = 0$ ולכל $a\\in\\mathbb{R}$, תמיד עם $3-2 = 1$ דרגת חופש.\nב. עבור $a=1, b=-1$: מאחר ש-$b = -1 \\neq 0$, **אין למערכת פתרון** (קבוצת הפתרונות $\\emptyset$)."
   },
   {
     id: "ch3-6",
@@ -71,7 +71,7 @@ window.ALGEBRA_QUESTIONS = (window.ALGEBRA_QUESTIONS || []).concat([
     summary: "מערכת $3\\times 4$ עם פרמטר $k$ ודרגות חופש",
     question: "נתונה המערכת בנעלמים $x,y,z,t$ עם פרמטר $k$:\n$$\\begin{cases} x + ky + 2kz = 1 \\\\ 2x + 2ky + z + (5k-1)t = 3 \\\\ 2x + 2ky + z + (k^2+5)t = k^2-3k+5 \\end{cases}$$\nעבור אילו ערכי $k$: א. אין פתרון? ב. פתרון יחיד? ג. אינסוף עם 1 ד\"ח? ד. 2 ד\"ח? ה. 3 ד\"ח?",
     hint: "בצע $R_2-2R_1$ ו-$R_3-R_2$. תקבל בשורה 3 משוואה רק ב-$t$: $(k-2)(k-3)t = (k-2)(k-1)$!",
-    solution: "נדרג:\n$$\\xrightarrow{\\substack{R_2-2R_1\\\\R_3-R_2}} \\left(\\begin{array}{cccc|c} 1 & k & 2k & 0 & 1 \\\\ 0 & 0 & 1-4k & 5k-1 & 1 \\\\ 0 & 0 & 0 & k^2-5k+6 & k^2-3k+2 \\end{array}\\right) = \\left(\\begin{array}{cccc|c} 1 & k & 2k & 0 & 1 \\\\ 0 & 0 & 1-4k & 5k-1 & 1 \\\\ 0 & 0 & 0 & (k-2)(k-3) & (k-2)(k-1) \\end{array}\\right)$$\nנבדוק מקרי קצה ($k=3, 2, 1/4$):\n• **$k=3$**: שורה 3 היא $0 = 2$ — **אין פתרון**.\n• **$k=2$**: שורה 3 מתאפסת; שורה 2 היא $-7z + 9t = 1 \\implies r=2$, לכן **2 דרגות חופש**.\n• **$k=1/4$**: שורה 2 היא $\\frac{1}{4}t = 1 \\implies t=4$; שורה 3 היא $(-\\frac{7}{4})(-\\frac{11}{4})t = (-\\frac{7}{4})(-\\frac{3}{4}) \\implies t = \\frac{3}{11} \\neq 4$ — סתירה! **אין פתרון**.\n• **$k \\notin \\{2, 3, 1/4\\}$**: $r=3$, לכן **1 דרגת חופש**.\n\nסיכום: א. $k=3, \\frac{1}{4}$. ב. אף $k$. ג. $k \\neq 2, 3, \\frac{1}{4}$. ד. $k=2$. ה. אף $k$."
+    solution: "נבצע את פעולות השורה $R_3 \\leftarrow R_3-R_2$, $R_2 \\leftarrow R_2-2R_1$ ונקבל\n$$\\left(\\begin{array}{cccc|c} 1 & k & 2k & 0 & 1 \\\\ 0 & 0 & 1-4k & 5k-1 & 1 \\\\ 0 & 0 & 0 & k^2-5k+6 & k^2-3k+2 \\end{array}\\right)$$\nנפרק לגורמים את האיברים בשורה האחרונה ונקבל\n$$\\left(\\begin{array}{cccc|c} 1 & k & 2k & 0 & 1 \\\\ 0 & 0 & 1-4k & 5k-1 & 1 \\\\ 0 & 0 & 0 & (k-2)(k-3) & (k-2)(k-1) \\end{array}\\right)$$\nנבדוק מקרי קצה ($k=3, 2, 1/4$):\n• **$k=3$**: שורה 3 היא $0 = 2$ — **אין פתרון**.\n• **$k=2$**: שורה 3 מתאפסת; שורה 2 היא $-7z + 9t = 1 \\implies r=2$, לכן **2 דרגות חופש**.\n• **$k=1/4$**: שורה 2 היא $\\frac{1}{4}t = 1 \\implies t=4$; שורה 3 היא $(-\\frac{7}{4})(-\\frac{11}{4})t = (-\\frac{7}{4})(-\\frac{3}{4}) \\implies t = \\frac{3}{11} \\neq 4$ — סתירה! **אין פתרון**.\n• **$k \\notin \\{2, 3, 1/4\\}$**: $r=3$, לכן **1 דרגת חופש**.\n\nסיכום: א. $k=3, \\frac{1}{4}$. ב. אף $k$. ג. $k \\neq 2, 3, \\frac{1}{4}$. ד. $k=2$. ה. אף $k$."
   },
   {
     id: "ch3-7",
@@ -94,7 +94,7 @@ window.ALGEBRA_QUESTIONS = (window.ALGEBRA_QUESTIONS || []).concat([
     tricks: ["rank_m_n_theory"],
     summary: "4 טענות תאורטיות (נכון/לא נכון) על $\\operatorname{rank}A = m$, $\\operatorname{rank}A = n$ ופתרון יחיד",
     question: "נתונה מטריצה ממשית $A$ מסדר $m\\times n$. קבע לכל משפט אם נכון או לא ונמק:\nא. אם $\\operatorname{rank}A = m$, אזי לכל $c\\in\\mathbb{R}^m$ למערכת $Ax=c$ יש פתרון.\nב. אם $\\operatorname{rank}A = n$, אזי לכל $c\\in\\mathbb{R}^m$ למערכת $Ax=c$ יש פתרון.\nג. אם לכל $c\\in\\mathbb{R}^m$ יש פתרון ל-$Ax=c$, אזי בהכרח $\\operatorname{rank}A = m$.\nד. נתון של-$Ax=b$ יש פתרון יחיד עבור $b$ מסוים. אזי לא קיים $c$ שעבורו ל-$Ax=c$ אין פתרון.",
-    hint: "לכל $c\\in\\mathbb{R}^m$ יש פתרון $\\iff$ בצורה המדורגת של $A$ אין שורת אפסים $\\iff \\operatorname{rank}A = m$. בסעיף ב' ו-ד' נסה מטריצה $2\\times 1$!",
+    hint: "לכל $c\\in\\mathbb{R}^m$ יש פתרון אם ורק אם בצורה המדורגת של $A$ אין שורת אפסים. תנאי זה שקול ל־$\\operatorname{rank} A=m$. בסעיף ב' ו-ד' נסה מטריצה $2\\times 1$!",
     solution: "א. **נכון.** מאחר ש-$r(A)=m$ ותמיד $r(A) \\le r(A|c) \\le m$, נקבל $r(A|c)=m=r(A)$ לכל $c$, ולכן לפי רושה-קפלי תמיד יש פתרון.\nב. **לא נכון.** דוגמה נגדית: $A = \\begin{pmatrix}1\\\\0\\end{pmatrix}$ ($m=2, n=1, r=1=n$). עבור $c = \\begin{pmatrix}0\\\\1\\end{pmatrix}$ אין פתרון.\nג. **נכון.** נניח בשלילה ש-$r(A) < m$. אז בצורה המדורגת $U = EA$ יש שורת אפסים אחרונה. ניקח $c = E^{-1}e_m$; אז ב-$(U|Ec) = (U|e_m)$ השורה האחרונה היא $(0,\\dots,0 \\mid 1)$ — אין פתרון, סתירה.\nד. **לא נכון.** אותה דוגמה מסעיף ב': $A = \\begin{pmatrix}1\\\\0\\end{pmatrix}$. עבור $b=\\begin{pmatrix}1\\\\0\\end{pmatrix}$ יש פתרון יחיד $x=1$, אך עבור $c=\\begin{pmatrix}0\\\\1\\end{pmatrix}$ אין פתרון."
   },
   {
@@ -119,7 +119,7 @@ window.ALGEBRA_QUESTIONS = (window.ALGEBRA_QUESTIONS || []).concat([
     summary: "מערכת $3\\times 3$ עם $a-b+5$ ו-$a+b+7$",
     question: "נתונה המערכת:\n$$\\begin{pmatrix} 1 & 1 & 1 \\\\ 2 & 3 & 4 \\\\ -3 & 1 & a-b+5 \\end{pmatrix}\\begin{pmatrix}x_1\\\\x_2\\\\x_3\\end{pmatrix} = \\begin{pmatrix} -1 \\\\ -1 \\\\ a+b+7 \\end{pmatrix}$$\nמצא ערכי $a,b$ עבורם: א. אינה פתירה, ב. פתרון יחיד, ג. אינסוף פתרונות (+ פתרון כללי).",
     hint: "בצע $R_2-2R_1, R_3+3R_1$ ואז $R_3-4R_2$.",
-    solution: "נדרג:\n$$\\xrightarrow{\\substack{R_2-2R_1\\\\R_3+3R_1}} \\left(\\begin{array}{ccc|c} 1 & 1 & 1 & -1 \\\\ 0 & 1 & 2 & 1 \\\\ 0 & 4 & a-b+8 & a+b+4 \\end{array}\\right) \\xrightarrow{R_3-4R_2} \\left(\\begin{array}{ccc|c} 1 & 1 & 1 & -1 \\\\ 0 & 1 & 2 & 1 \\\\ 0 & 0 & a-b & a+b \\end{array}\\right)$$\nא. **אינה פתירה**: $a = b$ וגם $a + b \\neq 0$, כלומר $a = b \\neq 0$.\nב. **פתרון יחיד**: $a \\neq b$.\nג. **אינסוף פתרונות**: $a = b = 0$ (1 דרגת חופש). אז $x_2 = 1 - 2x_3$, $x_1 = -1 - (1-2x_3) - x_3 = -2 + x_3$, כלומר $(-2+t, 1-2t, t)$."
+    solution: "נבצע את פעולות השורה $R_2 \\leftarrow R_2-2R_1$, $R_3 \\leftarrow R_3+3R_1$ ונקבל\n$$\\left(\\begin{array}{ccc|c} 1 & 1 & 1 & -1 \\\\ 0 & 1 & 2 & 1 \\\\ 0 & 4 & a-b+8 & a+b+4 \\end{array}\\right)$$\nכעת נבצע את פעולת השורה $R_3 \\leftarrow R_3-4R_2$ ונקבל\n$$\\left(\\begin{array}{ccc|c} 1 & 1 & 1 & -1 \\\\ 0 & 1 & 2 & 1 \\\\ 0 & 0 & a-b & a+b \\end{array}\\right)$$\nא. **אינה פתירה**: $a = b$ וגם $a + b \\neq 0$, כלומר $a = b \\neq 0$.\nב. **פתרון יחיד**: $a \\neq b$.\nג. **אינסוף פתרונות**: $a = b = 0$ (1 דרגת חופש). אז $x_2 = 1 - 2x_3$, $x_1 = -1 - (1-2x_3) - x_3 = -2 + x_3$, כלומר $(-2+t, 1-2t, t)$."
   },
   {
     id: "ch3-11",
@@ -143,7 +143,7 @@ window.ALGEBRA_QUESTIONS = (window.ALGEBRA_QUESTIONS || []).concat([
     summary: "מערכת $3\\times 3$ עם $m,k$ — ושאלת המלכודת 'בדיוק שני פתרונות'",
     question: "נתונה המערכת:\n$$\\begin{cases} 2x + 3y + mz = k \\\\ -x - 5y + 3z = -2m \\\\ x - 9y + 5z = 0 \\end{cases}$$\nעבור אילו $k, m$ יש: א. פתרון יחיד? ב. אין פתרון? ג. אינסוף פתרונות? ד. בדיוק שני פתרונות?",
     hint: "שים את $R_3$ ראשונה, בצע $R_2+R_1, R_3-2R_1$ ואז דרג. לגבי ד' — מעל $\\mathbb{R}$, כמה פתרונות יכולים להיות למערכת ליניארית?",
-    solution: "נחליף $R_1 \\leftrightarrow R_3$ ונדרג:\n$$\\left(\\begin{array}{ccc|c} 1 & -9 & 5 & 0 \\\\ -1 & -5 & 3 & -2m \\\\ 2 & 3 & m & k \\end{array}\\right) \\xrightarrow{\\substack{R_2+R_1\\\\R_3-2R_1}} \\left(\\begin{array}{ccc|c} 1 & -9 & 5 & 0 \\\\ 0 & -14 & 8 & -2m \\\\ 0 & 21 & m-10 & k \\end{array}\\right)$$\nנחלק $R_2$ ב-$-2$: $(0, 7, -4 \\mid m)$, ונבצע $R_3 - 3R_2$:\n$$\\left(\\begin{array}{ccc|c} 1 & -9 & 5 & 0 \\\\ 0 & 7 & -4 & m \\\\ 0 & 0 & m+2 & k-3m \\end{array}\\right)$$\nא. **פתרון יחיד**: $m \\neq -2$ (לכל $k$).\nב. **אין פתרון**: $m = -2$ וגם $k \\neq -6$.\nג. **אינסוף פתרונות**: $m = -2$ וגם $k = -6$.\nד. **בדיוק שני פתרונות**: **אף ערך של $k,m$!** למערכת משוואות ליניארית מעל שדה אינסופי ($\\mathbb{R}$) יש תמיד 0, 1, או אינסוף פתרונות."
+    solution: "נחליף $R_1 \\leftrightarrow R_3$ ונדרג:\n$$\\left(\\begin{array}{ccc|c} 1 & -9 & 5 & 0 \\\\ -1 & -5 & 3 & -2m \\\\ 2 & 3 & m & k \\end{array}\\right)$$\nנבצע את פעולות השורה $R_2 \\leftarrow R_2+R_1$, $R_3 \\leftarrow R_3-2R_1$ ונקבל\n$$\\left(\\begin{array}{ccc|c} 1 & -9 & 5 & 0 \\\\ 0 & -14 & 8 & -2m \\\\ 0 & 21 & m-10 & k \\end{array}\\right)$$\nנחלק $R_2$ ב-$-2$: $(0, 7, -4 \\mid m)$, ונבצע $R_3 - 3R_2$:\n$$\\left(\\begin{array}{ccc|c} 1 & -9 & 5 & 0 \\\\ 0 & 7 & -4 & m \\\\ 0 & 0 & m+2 & k-3m \\end{array}\\right)$$\nא. **פתרון יחיד**: $m \\neq -2$ (לכל $k$).\nב. **אין פתרון**: $m = -2$ וגם $k \\neq -6$.\nג. **אינסוף פתרונות**: $m = -2$ וגם $k = -6$.\nד. **בדיוק שני פתרונות**: **אף ערך של $k,m$!** למערכת משוואות ליניארית מעל שדה אינסופי ($\\mathbb{R}$) יש תמיד 0, 1, או אינסוף פתרונות."
   },
   {
     id: "ch3-13",
@@ -166,7 +166,7 @@ window.ALGEBRA_QUESTIONS = (window.ALGEBRA_QUESTIONS || []).concat([
     tricks: ["rank_m_n_theory"],
     summary: "נכון/לא נכון: $A$ ריבועית ול-$Ax=0$ פתרון יחיד גורר שלכל $b$ יש פתרון ל-$Ax=b$",
     question: "קבע אם נכון או לא (הוכח או הפרך): אם $A$ מטריצה מסדר $n\\times n$ כך שלמערכת $Ax=0$ יש פתרון יחיד, אז לכל $b\\in\\mathbb{R}^n$ קיים פתרון למערכת $Ax=b$.",
-    hint: "ל-$Ax=0$ פתרון יחיד $\\iff \\operatorname{rank}A = n$. מאחר ש-$A$ ריבועית ($m=n$), מה זה אומר על $r(A|b)$?",
+    hint: "ל-$Ax=0$ פתרון יחיד אם ורק אם $\\operatorname{rank}A = n$. מאחר ש-$A$ ריבועית ($m=n$), מה זה אומר על $r(A|b)$?",
     solution: "**נכון.**\nמאחר שלמערכת ההומוגנית $Ax=0$ יש פתרון יחיד, מתקיים $\\operatorname{rank}(A) = n$. כיוון ש-$A$ מסדר $n\\times n$, לכל $b\\in\\mathbb{R}^n$ מתקיים $n = \\operatorname{rank}(A) \\le \\operatorname{rank}(A|b) \\le n$, ולכן $\\operatorname{rank}(A) = \\operatorname{rank}(A|b) = n$. לפי משפט רושה-קפלי יש פתרון (ואף יחיד) לכל $b\\in\\mathbb{R}^n$."
   },
   {
@@ -252,7 +252,7 @@ window.ALGEBRA_QUESTIONS = (window.ALGEBRA_QUESTIONS || []).concat([
     tricks: ["subspace_sum_inter", "subspace_counterexample"],
     summary: "הוכח או הפרך: המשלים של $U\\cap W$ בתוספת 0 הוא מרחב וקטורי",
     question: "הוכח או הפרך: יהי $V$ מרחב וקטורי ויהיו $U, W$ תתי-מרחבים של $V$. תהי $S$ קבוצת כל הווקטורים ב-$V$ שאינם ב-$U\\cap W$, בתוספת וקטור האפס. אזי $S$ מרחב וקטורי.",
-    hint: "נסה ב-$V=\\mathbb{R}^2$ עם $U=W=$ ציר $x$. בחר שני וקטורים מחוץ לציר $x$ שסכומם נופל *על* ציר $x$ (שונה מ-0)!",
+    hint: "נסו לבחור ב־$V=\\mathbb{R}^2$ את ציר $x$ גם בתור $U$ וגם בתור $W$. בחרו שני וקטורים מחוץ לציר שסכומם הוא וקטור שונה מאפס על הציר.",
     solution: "**לא נכון (הפרכה).**\nניקח $V = \\mathbb{R}^2$, ו-$U = W = \\{(x,0) : x\\in\\mathbb{R}\\}$ (ציר ה-$x$). אז $U\\cap W$ הוא ציר ה-$x$.\nהווקטורים $v_1 = (1, 1)$ ו-$v_2 = (1, -1)$ אינם בציר ה-$x$, ולכן $v_1, v_2 \\in S$.\nאך סכומם הוא $v_1 + v_2 = (2, 0) \\in U\\cap W$ ושונה מ-$(0,0)$, ולכן $v_1 + v_2 \\notin S$. אין סגירות לחיבור."
   },
   {
@@ -262,8 +262,8 @@ window.ALGEBRA_QUESTIONS = (window.ALGEBRA_QUESTIONS || []).concat([
     type: "vector_spaces",
     subtype: "v_subspace_check",
     tricks: ["subspace_closure"],
-    summary: "פולינומים ממעלה $\\le 3$ שסכום מקדמי הזוגיות שווה לסכום האי-זוגיות",
-    question: "קבע אם נכון או לא: קבוצת כל הפולינומים הממשיים ממעלה $\\le 3$ שבהם סכום מקדמי החזקות הזוגיות שווה לסכום מקדמי החזקות האי-זוגיות היא מרחב וקטורי.",
+    summary: "פולינומים ממעלה לכל היותר $3$ שסכום מקדמי הזוגיות שווה לסכום האי-זוגיות",
+    question: "קבע אם נכון או לא: קבוצת כל הפולינומים הממשיים ממעלה לכל היותר $3$ שבהם סכום מקדמי החזקות הזוגיות שווה לסכום מקדמי החזקות האי-זוגיות היא מרחב וקטורי.",
     hint: "שים לב שהתנאי $a_0 + a_2 = a_1 + a_3$ שקול בדיוק ל-$p(-1) = 0$!",
     solution: "**נכון.** התנאי $a_0 + a_2 = a_1 + a_3$ שקול ל-$a_0 - a_1 + a_2 - a_3 = 0$, כלומר $p(-1) = 0$.\n1. פולינום האפס מקיים $0(-1)=0$.\n2. אם $p(-1)=0, q(-1)=0$ אז $(p+q)(-1) = p(-1)+q(-1) = 0$.\n3. לכל $\\alpha\\in\\mathbb{R}$, $(\\alpha p)(-1) = \\alpha p(-1) = 0$.\nלכן זהו תת-מרחב של $P_3[x]$, ובפרט מרחב וקטורי."
   },
@@ -277,7 +277,7 @@ window.ALGEBRA_QUESTIONS = (window.ALGEBRA_QUESTIONS || []).concat([
     summary: "האם $U = \\{(x,y,z,w)\\in\\mathbb{R}^4 : (x-y+z)^2 + (z-2w)^2 = 0\\}$ תת-מרחב?",
     question: "קבע אם נכון או לא: הקבוצה $U = \\{(x,y,z,w)\\in\\mathbb{R}^4 : (x-y+z)^2 + (z-2w)^2 = 0\\}$ היא תת-מרחב של $\\mathbb{R}^4$.",
     hint: "שוב טריק סכום ריבועים שווה $0$ מעל $\\mathbb{R}$!",
-    solution: "**נכון.** מעל $\\mathbb{R}$, $(x-y+z)^2 + (z-2w)^2 = 0 \\iff x-y+z=0$ וגם $z-2w=0$.\nזוהי קבוצת הפתרונות של מערכת משוואות ליניאריות הומוגנית ב-4 נעלמים, ולכן היא תת-מרחב של $\\mathbb{R}^4$."
+    solution: "**נכון.** מעל $\\mathbb{R}$, השוויון $(x-y+z)^2+(z-2w)^2=0$ מתקיים אם ורק אם $x-y+z=0$ וגם $z-2w=0$.\nזוהי קבוצת הפתרונות של מערכת משוואות ליניאריות הומוגנית ב-4 נעלמים, ולכן היא תת-מרחב של $\\mathbb{R}^4$."
   },
   {
     id: "ch4-3c",
@@ -346,7 +346,7 @@ window.ALGEBRA_QUESTIONS = (window.ALGEBRA_QUESTIONS || []).concat([
     type: "vector_spaces",
     subtype: "v_subspace_check",
     tricks: ["subspace_closure"],
-    summary: "האם פולינומים ממעלה $\\le n$ המקיימים $p(3)=p(7)$ הם תת-מרחב?",
+    summary: "האם פולינומים ממעלה לכל היותר $n$ המקיימים $p(3)=p(7)$ הם תת-מרחב?",
     question: "יהי $V = P_n[x]$ ו-$S = \\{p\\in V : p(3) = p(7)\\}$. האם $S$ תת-מרחב?",
     hint: "בדוק 3 תכונות תת-מרחב ישירות.",
     solution: "**כן.** $0(3)=0(7)$, ואם $p(3)=p(7), q(3)=q(7)$ אז $(p+q)(3)=p(3)+q(3)=p(7)+q(7)=(p+q)(7)$ וכן $(\\alpha p)(3) = \\alpha p(3) = \\alpha p(7) = (\\alpha p)(7)$."
@@ -468,7 +468,7 @@ window.ALGEBRA_QUESTIONS = (window.ALGEBRA_QUESTIONS || []).concat([
     tricks: ["subspace_counterexample"],
     summary: "האם $\\{(a,b,c)\\in\\mathbb{R}^3 : ab = ac\\}$ מרחב וקטורי?",
     question: "קבע האם $\\{(a,b,c)\\in\\mathbb{R}^3 : a\\cdot b = a\\cdot c\\}$ מהווה מרחב וקטורי ביחס לפעולות הרגילות.",
-    hint: "$ab = ac \\iff a=0$ או $b=c$ (איחוד של שני מישורים!). חבר וקטור מהמישור הראשון עם וקטור מהשני!",
+    hint: "$ab=ac$ אם ורק אם $a=0$ או $b=c$ (איחוד של שני מישורים!). חבר וקטור מהמישור הראשון עם וקטור מהשני!",
     solution: "**לא.** התנאי הוא איחוד של שני תתי-מרחבים ($a=0$ או $b=c$). ניקח $u = (0, 1, 0)$ (כי $a=0$) ו-$v = (1, 0, 0)$ (כי $b=c$). שניהם בקבוצה, אך $u+v = (1, 1, 0)$ מקיים $ab = 1 \\neq 0 = ac$, ולכן $u+v$ אינו בקבוצה."
   },
   {
@@ -514,7 +514,7 @@ window.ALGEBRA_QUESTIONS = (window.ALGEBRA_QUESTIONS || []).concat([
     type: "vector_spaces",
     subtype: "v_special_ops",
     tricks: ["subspace_sum_inter"],
-    summary: "הוכח או הפרך: $V_1\\cap V_2 = \\{0\\}$ ו-$V_1\\cap V_3 = \\{0\\} \\implies V_1\\cap(V_2+V_3)=\\{0\\}$",
+    summary: "האם חיתוך טריוויאלי עם כל אחד משני תתי־מרחבים גורר חיתוך טריוויאלי עם סכומם?",
     question: "הוכח או הפרך: יהיו $V_1, V_2, V_3$ שלושה תתי-מרחבים של $V$. אם $V_1\\cap V_2 = \\{0\\}$ ו-$V_1\\cap V_3 = \\{0\\}$ אזי $V_1\\cap(V_2+V_3)=\\{0\\}$.",
     hint: "קח 3 ישרים שונים ב-$\\mathbb{R}^2$ (שעוברים בראשית)!",
     solution: "**לא נכון (הפרכה).**\nב-$V = \\mathbb{R}^2$ ניקח:\n$$V_1 = \\operatorname{Sp}\\{(1,1)\\}, \\quad V_2 = \\operatorname{Sp}\\{(1,0)\\}, \\quad V_3 = \\operatorname{Sp}\\{(0,1)\\}$$\nמתקיים $V_1\\cap V_2 = \\{0\\}$ ו-$V_1\\cap V_3 = \\{0\\}$, אך $V_2 + V_3 = \\mathbb{R}^2$, ולכן $V_1 \\cap (V_2 + V_3) = V_1 \\neq \\{0\\}$."
@@ -527,7 +527,7 @@ window.ALGEBRA_QUESTIONS = (window.ALGEBRA_QUESTIONS || []).concat([
     subtype: "v_subspace_check",
     tricks: ["zero_vec_check"],
     summary: "האם קיימים שני ערכי $K$ שעבורם פולינומים שסכום מקדמיהם $K$ הם תת-מרחב?",
-    question: "הוכח או הפרך: נסמן ב-$T_K$ את אוסף כל הפולינומים ממעלה $\\le 3$ שסכום מקדמיהם $K$. אז קיימים לפחות שני ערכים שונים של $K$ עבורם $T_K$ תת-מרחב של $P_3(x)$.",
+    question: "הוכח או הפרך: נסמן ב-$T_K$ את אוסף כל הפולינומים ממעלה לכל היותר $3$ שסכום מקדמיהם $K$. אז קיימים לפחות שני ערכים שונים של $K$ עבורם $T_K$ תת-מרחב של $P_3(x)$.",
     hint: "פולינום האפס חייב להיות ב-$T_K$! מה סכום המקדמים של פולינום האפס?",
     solution: "**לא נכון (הפרכה).**\nכדי ש-$T_K$ יהיה תת-מרחב, פולינום האפס $0$ חייב להיות שייך ל-$T_K$. סכום המקדמים של פולינום האפס הוא $0$, ולכן בהכרח $K = 0$. עבור כל $K \\neq 0$ מתקיים $0 \\notin T_K$ ולכן $T_K$ אינו תת-מרחב. כלומר קיים **רק ערך אחד** ($K=0$)."
   },
