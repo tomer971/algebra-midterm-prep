@@ -599,20 +599,17 @@
     document.querySelectorAll(".speed-btn").forEach(b => b.classList.toggle("active", b.dataset.speed === "1"));
     els.videoModalUnderstoodCb.checked = Boolean((state.understoodTricks || {})[tid]);
     els.trickVideoModal.classList.remove("hidden");
-    els.closeVideoModalBtn.focus({ preventScroll: true });
     els.trickVideoPlayer.play().catch(() => {});
     navigate();
   }
 
   function closeTrickVideoModal() {
-    // The player is one history step above the trick, even in the expanded map.
-    // Let popstate restore the original dialog and scroll before removing the player.
-    if (!restoring) return navigate("back");
     els.trickVideoPlayer.pause();
     els.trickVideoPlayer.removeAttribute("src");
     els.trickVideoPlayer.load();
     els.trickVideoModal.classList.add("hidden");
     currentVideoTrickId = null;
+    navigate("close");
   }
 
   // Render Generator Trick Checklist
@@ -872,8 +869,7 @@
     cancelAnimationFrame(scrollFrame);
     restoring = true;
     try {
-      const fromVideo = currentVideoTrickId;
-      if (fromVideo) closeTrickVideoModal();
+      if (currentVideoTrickId) closeTrickVideoModal();
       closeModal();
       closeAuthModal();
       switchTab(view.tab);
@@ -889,9 +885,6 @@
         renderTable();
       }
       tree.restore(view.map);
-      if (fromVideo && view.map.skill === fromVideo) {
-        tree.root.querySelector("#watch")?.focus({ preventScroll: true });
-      }
       if (view.question) {
         // Marking a question solved can remove it from the "unsolved" table.
         const list = filteredQuestions.some(q => q.id === view.question)
