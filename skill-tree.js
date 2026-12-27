@@ -1,7 +1,7 @@
 // The app owns learner progress. The map derives its counters and checks from each snapshot.
 window.createSkillTree = function (
   host,
-  { taxonomy, getPool, setUnderstood, formatRichText: rich, renderMath },
+  { taxonomy, getPool, setUnderstood, formatRichText: rich, renderMath, navigate },
 ) {
   const root = host.attachShadow({ mode: "open" });
   const mathCss = document.querySelector('link[href*="katex.min.css"]');
@@ -171,6 +171,7 @@ window.createSkillTree = function (
     filtered = false,
     chosen = "",
     current = "",
+    practiceIndex = null,
     leaving = false;
   const coreTypes = new Set(taxonomy.types.filter((t) => t.isMidtermCore).map((t) => t.id));
   const paths = {
@@ -528,19 +529,30 @@ window.createSkillTree = function (
   $("#chapters").onclick = (e) => {
     const b = e.target.closest("[data-topic]");
     if (!b) return;
-    topic = topics.find((t) => t.id === b.dataset.topic);
+    const next = topics.find((t) => t.id === b.dataset.topic);
+    if (next === topic) return;
+    topic = next;
     chosen = "";
     refresh();
+    navigate();
     if (!phone()) $(".chapter.active").focus({ preventScroll: true });
   };
-  $("#filter").onclick = () => setFilter(!filtered);
-  $("#wide").onclick = () => {
-    const wide = host.classList.toggle("wide");
+  $("#filter").onclick = () => {
+    setFilter(!filtered);
+    navigate("replace");
+  };
+  function setWide(wide) {
+    host.classList.toggle("wide", wide);
     $("#wide").innerHTML = icon(wide ? "shrink" : "expand");
     $("#wide").title = wide ? "חזרה לתצוגה רגילה" : "הרחבת המפה";
     $("#wide").setAttribute("aria-label", $("#wide").title);
     host.scrollTop = 0;
     renderMap();
+  }
+  $("#wide").onclick = () => {
+    const expand = !host.classList.contains("wide");
+    setWide(expand);
+    navigate(expand ? "push" : "back");
   };
   $("#field").addEventListener("pointerdown", (e) => {
     let b = e.target.closest("[data-id]");
@@ -566,6 +578,7 @@ window.createSkillTree = function (
     detailPane();
     if (!dialog.open) dialog.showModal();
     $("#close").focus({ preventScroll: true });
+    navigate();
   }
   function showPane(html) {
     body.innerHTML = html;
@@ -576,6 +589,7 @@ window.createSkillTree = function (
     '<button class="action ' + extra + '" id="' + id + '">' + icon(k) + text + "</button>";
   const qs = (id) => getPool().filter((q) => q.tricks.includes(id));
   function detailPane() {
+    practiceIndex = null;
     let id = current,
       tr = skills[id],
       known = done.has(id),
@@ -615,7 +629,7 @@ window.createSkillTree = function (
     $("#understand").onclick = () => {
       const value = !done.has(id);
       chosen = "";
-      dialog.close();
+      dismiss();
       setUnderstood(id, value);
       announce((value ? "הבנתי · " : "הסימון הוסר · ") + titleMap[id]);
     };
@@ -642,6 +656,7 @@ window.createSkillTree = function (
     let list = qs(current),
       q = list[i];
     if (!q) return;
+    practiceIndex = i;
     showPane(
       returnTop() +
         '<div class="crumb">שאלה ' +
@@ -663,16 +678,29 @@ window.createSkillTree = function (
         (i + 1 < list.length ? '<button class="action" id="next">הבאה ←</button>' : "") +
         "</div>",
     );
-    $("#back").onclick = detailPane;
+    navigate();
+    $("#back").onclick = () => {
+      detailPane();
+      navigate("detail");
+    };
     if ($("#previous")) $("#previous").onclick = () => questionPane(i - 1);
     if ($("#next")) $("#next").onclick = () => questionPane(i + 1);
   }
-  $("#close").onclick = () => dialog.close();
+  function dismiss() {
+    dialog.close();
+    navigate("close");
+  }
+  $("#close").onclick = dismiss;
+  dialog.oncancel = (e) => {
+    // Android can deliver Back to a native dialog before traversing history.
+    e.preventDefault();
+    navigate("back");
+  };
   dialog.addEventListener("click", (e) => {
     if (e.target !== dialog) return;
     let r = dialog.getBoundingClientRect();
     if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)
-      dialog.close();
+      dismiss();
   });
   dialog.onclose = () => {
     if (dialog.open) return;
@@ -744,7 +772,7 @@ window.createSkillTree = function (
     if (!e.target.closest("[data-jump-trick],[data-gen-trick],[data-watch-trick]")) return;
     leaving = true;
     dialog.close();
-    if (host.classList.contains("wide")) $("#wide").click();
+    if (host.classList.contains("wide")) setWide(false);
   });
   let lastWidth = 0;
   const observer = new ResizeObserver(() => {
@@ -763,6 +791,24 @@ window.createSkillTree = function (
   return {
     root,
     refresh,
+    screen() {
+      return {
+        topic: topic.id, filtered, wide: host.classList.contains("wide"),
+        skill: dialog.open ? current : null,
+        practice: dialog.open ? practiceIndex : null,
+      };
+    },
+    restore(view) {
+      if (dialog.open && !view.skill) dialog.close();
+      topic = topics.find((t) => t.id === view.topic) || topic;
+      if (!topic.ids.includes(chosen)) chosen = "";
+      if (view.wide !== host.classList.contains("wide")) setWide(view.wide);
+      setFilter(view.filtered);
+      if (view.skill && topic.ids.includes(view.skill)) {
+        openSkill(view.skill);
+        if (view.practice !== null) questionPane(view.practice);
+      }
+    },
     update(understood, midterm) {
       topics = branches.filter((t) => !midterm || coreTypes.has(t.id));
       ids = topics.flatMap((t) => t.ids);

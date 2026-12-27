@@ -19,6 +19,7 @@
   let generalRevision = 0;
   let state = loadState();
   let filteredQuestions = [];
+  let modalQuestions = [];
   let currentModalIndex = -1;
   let currentVideoTrickId = null;
 
@@ -498,7 +499,7 @@
   }
 
   const tree = window.createSkillTree(els.tricksMapContainer, {
-    taxonomy: TAX, getPool: getActivePool, setUnderstood: setTrickUnderstood, formatRichText, renderMath
+    taxonomy: TAX, getPool: getActivePool, setUnderstood: setTrickUnderstood, formatRichText, renderMath, navigate
   });
 
   function renderTricksMap() {
@@ -534,6 +535,7 @@
     els.videoModalUnderstoodCb.checked = Boolean((state.understoodTricks || {})[tid]);
     els.trickVideoModal.classList.remove("hidden");
     els.trickVideoPlayer.play().catch(() => {});
+    navigate();
   }
 
   function closeTrickVideoModal() {
@@ -542,6 +544,7 @@
     els.trickVideoPlayer.load();
     els.trickVideoModal.classList.add("hidden");
     currentVideoTrickId = null;
+    navigate("close");
   }
 
   // Render Generator Trick Checklist
@@ -617,10 +620,11 @@
   }
 
   // Modal Logic
-  function openModal(idx, withAnswer) {
-    if (idx < 0 || idx >= filteredQuestions.length) return;
+  function openModal(idx, withAnswer, questions = filteredQuestions) {
+    modalQuestions = questions;
+    if (idx < 0 || idx >= modalQuestions.length) return;
     currentModalIndex = idx;
-    const q = filteredQuestions[idx];
+    const q = modalQuestions[idx];
     const t = getTypeObj(q.type);
     const subName = getSubtypeName(q.type, q.subtype);
     const blindMode = els.toggleBlindMode.checked;
@@ -656,15 +660,16 @@
 
     updateModalStatusButtons();
     els.modalPrevBtn.disabled = idx === 0;
-    els.modalNextBtn.disabled = idx === filteredQuestions.length - 1;
+    els.modalNextBtn.disabled = idx === modalQuestions.length - 1;
     els.modal.classList.remove("hidden");
 
     renderMath(els.modal);
+    navigate();
   }
 
   function updateModalStatusButtons() {
     if (currentModalIndex < 0) return;
-    const q = filteredQuestions[currentModalIndex];
+    const q = modalQuestions[currentModalIndex];
     const isSolved = !!state.solved[q.id];
     const isReview = !!state.review[q.id];
     els.modalSolveBtn.className = `btn ${isSolved ? "btn-success" : "btn-outline"}`;
@@ -675,6 +680,8 @@
 
   function closeModal() {
     els.modal.classList.add("hidden");
+    currentModalIndex = -1;
+    navigate("close");
   }
 
   function switchTab(tabId) {
@@ -683,9 +690,101 @@
     if (tabId === "tricksTab") tree.refresh();
   }
 
+  // Only screen transitions add history. Edits to the current view stay on its entry.
+  const filterKeys = ["searchInput", "typeFilter", "subtypeFilter", "trickFilter", "sourceFilter", "statusFilter"];
+  let restoring = false;
+  let pendingNavigation = null;
+  function screenState() {
+    return {
+      tab: document.querySelector(".tab-btn.active").dataset.tab,
+      map: tree.screen(),
+      midterm: els.toggleMidtermOnly.checked,
+      filters: Object.fromEntries(filterKeys.map(key => [key, els[key].value])),
+      question: modalQuestions[currentModalIndex]?.id || null,
+      answer: !els.modalSolutionBox.classList.contains("hidden"),
+      hint: !els.modalHintBox.classList.contains("hidden"),
+      video: currentVideoTrickId,
+      auth: !els.authModal.classList.contains("hidden")
+    };
+  }
+
+  function navigate(action = "push") {
+    if (restoring) return;
+    // Coalesce synchronous changes from one interaction into one screen.
+    if (!pendingNavigation) queueMicrotask(commitNavigation);
+    pendingNavigation = action;
+  }
+
+  function commitNavigation() {
+    const action = pendingNavigation;
+    pendingNavigation = null;
+    if (action === "back") {
+      history.back();
+      return;
+    }
+    const previous = history.state?.algebra;
+    const view = screenState();
+    // X closes the whole dialog, even after paging through several questions.
+    const depth = previous?.depth || 0;
+    if (action === "close" || action === "detail") {
+      const steps = action === "detail" ? depth - 1 : depth;
+      if (steps > 0) history.go(-steps);
+      return;
+    }
+    const overlay = view.question || view.map.skill || view.video || view.auth;
+    const replace = action === "replace";
+    view.depth = overlay ? depth + (replace ? 0 : 1) : 0;
+    if (replace) history.replaceState({ ...history.state, algebra: view }, "");
+    else history.pushState({ algebra: view }, "");
+  }
+
+  function restoreScreen(view) {
+    restoring = true;
+    try {
+      if (currentVideoTrickId) closeTrickVideoModal();
+      closeModal();
+      closeAuthModal();
+      switchTab(view.tab);
+      if (els.toggleMidtermOnly.checked !== view.midterm) {
+        els.toggleMidtermOnly.checked = view.midterm;
+        els.toggleMidtermOnly.dispatchEvent(new Event("change"));
+      }
+      if (filterKeys.some(key => els[key].value !== view.filters[key])) {
+        for (const key of filterKeys) {
+          if (key === "subtypeFilter") populateSubtypes();
+          els[key].value = view.filters[key];
+        }
+        renderTable();
+      }
+      tree.restore(view.map);
+      if (view.question) {
+        // Marking a question solved can remove it from the "unsolved" table.
+        const list = filteredQuestions.some(q => q.id === view.question)
+          ? filteredQuestions : getActivePool().filter(q => q.id === view.question);
+        const index = list.findIndex(q => q.id === view.question);
+        if (index >= 0) {
+          openModal(index, view.answer, list);
+          if (view.hint) els.modalHintToggle.click();
+        }
+      }
+      if (view.video) openTrickVideoModal(view.video);
+      if (view.auth) openAuthModal();
+    } finally {
+      restoring = false;
+    }
+  }
+
+  window.addEventListener("popstate", e => {
+    if (e.state?.algebra) restoreScreen(e.state.algebra);
+  });
+
   // Event Listeners
   document.querySelectorAll(".tab-btn").forEach(btn => {
-    btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    btn.addEventListener("click", () => {
+      if (btn.classList.contains("active")) return;
+      switchTab(btn.dataset.tab);
+      navigate();
+    });
   });
 
   els.themeToggleBtn.addEventListener("click", () => {
@@ -699,6 +798,7 @@
     updateStats();
     renderTable();
     renderTricksMap();
+    navigate("replace");
   });
 
   els.toggleBlindMode.addEventListener("change", () => {
@@ -715,6 +815,9 @@
     el.addEventListener("change", renderTable);
   });
   els.searchInput.addEventListener("input", renderTable);
+  for (const key of filterKeys) {
+    els[key].addEventListener(key === "searchInput" ? "input" : "change", () => navigate("replace"));
+  }
 
   els.resetFiltersBtn.addEventListener("click", () => {
     els.searchInput.value = "";
@@ -725,6 +828,7 @@
     els.sourceFilter.value = "";
     els.statusFilter.value = "";
     renderTable();
+    navigate("replace");
   });
 
   els.randomPracticeBtn.addEventListener("click", () => {
@@ -751,6 +855,7 @@
     if (trickBtn) {
       els.trickFilter.value = trickBtn.dataset.filterTrick;
       renderTable();
+      navigate("replace");
       showToast(`מסונן לפי טריק: ${getTrickObj(trickBtn.dataset.filterTrick).plainName || getTrickObj(trickBtn.dataset.filterTrick).name}`);
       return;
     }
@@ -791,6 +896,7 @@
       els.trickFilter.value = jumpBtn.dataset.jumpTrick;
       renderTable();
       switchTab("tableTab");
+      navigate();
       window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
@@ -801,6 +907,7 @@
         cb.checked = cb.value === tid;
       });
       switchTab("generatorTab");
+      navigate();
       if (GEN.hasTemplate(tid)) {
         renderGeneratedCards([GEN.generateByTricks([tid])], false);
       } else {
@@ -907,17 +1014,19 @@
     const isHidden = els.modalHintBox.classList.toggle("hidden");
     els.modalHintToggle.textContent = isHidden ? "💡 הצג רמז (הטריק)" : "🙈 הסתר רמז";
     if (!isHidden && currentModalIndex >= 0) {
-      const q = filteredQuestions[currentModalIndex];
+      const q = modalQuestions[currentModalIndex];
       els.modalTricksRow.innerHTML = `<div class="tricks-list">${q.tricks.map(tid => `<span class="trick-chip">${getTrickObj(tid).name}</span>`).join("")}</div>`;
       renderMath(els.modalTricksRow);
     }
+    navigate("replace");
   });
   els.modalSolutionToggle.addEventListener("click", () => {
     const isHidden = els.modalSolutionBox.classList.toggle("hidden");
     els.modalSolutionToggle.textContent = isHidden ? "✅ הצג פתרון מלא" : "🙈 הסתר פתרון מלא";
+    navigate("replace");
   });
   els.modalSolveBtn.addEventListener("click", () => {
-    const q = filteredQuestions[currentModalIndex];
+    const q = modalQuestions[currentModalIndex];
     if (!q) return;
     state.solved[q.id] = !state.solved[q.id];
     saveState();
@@ -926,7 +1035,7 @@
     renderTable();
   });
   els.modalReviewBtn.addEventListener("click", () => {
-    const q = filteredQuestions[currentModalIndex];
+    const q = modalQuestions[currentModalIndex];
     if (!q) return;
     state.review[q.id] = !state.review[q.id];
     saveState();
@@ -934,8 +1043,8 @@
     updateModalStatusButtons();
     renderTable();
   });
-  els.modalPrevBtn.addEventListener("click", () => openModal(currentModalIndex - 1, false));
-  els.modalNextBtn.addEventListener("click", () => openModal(currentModalIndex + 1, false));
+  els.modalPrevBtn.addEventListener("click", () => openModal(currentModalIndex - 1, false, modalQuestions));
+  els.modalNextBtn.addEventListener("click", () => openModal(currentModalIndex + 1, false, modalQuestions));
 
   // Init
   applyTheme();
@@ -948,6 +1057,8 @@
   renderTricksMap();
   renderGeneratorChecklist();
   if (new URLSearchParams(location.search).get("tab") === "tricks") switchTab("tricksTab");
+  if (history.state?.algebra) restoreScreen(history.state.algebra);
+  else navigate("replace");
 
   // Auth modal & Supabase session management
   function setAuthMode(mode) {
@@ -988,10 +1099,13 @@
   function openAuthModal() {
     renderAuthModalState();
     els.authModal.classList.remove("hidden");
+    navigate();
   }
 
   function closeAuthModal() {
+    if (els.authModal.classList.contains("hidden")) return;
     els.authModal.classList.add("hidden");
+    navigate("close");
   }
 
   if (els.authBtn) {
