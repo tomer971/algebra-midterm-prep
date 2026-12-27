@@ -694,8 +694,64 @@
   const filterKeys = ["searchInput", "typeFilter", "subtypeFilter", "trickFilter", "sourceFilter", "statusFilter"];
   let restoring = false;
   let pendingNavigation = null;
+  // The new panel can be much shorter than the one being left. Capture the
+  // outgoing offsets before a click handler hides it or replaces its contents.
+  history.scrollRestoration = "manual";
+  const scrollers = {
+    page: document.scrollingElement,
+    tabs: document.querySelector(".tabs"),
+    table: document.querySelector(".table-wrap"),
+    map: els.tricksMapContainer,
+    chapters: tree.root.querySelector("#chapters"),
+    detail: tree.root.querySelector("#detail"),
+    question: els.modal.querySelector(".modal-body"),
+    video: els.trickVideoModal.querySelector(".modal-body"),
+    auth: els.authModal.querySelector(".modal-body")
+  };
+  let scrollFrame;
+  function readScroll() {
+    const offsets = {};
+    for (const [name, el] of Object.entries(scrollers)) {
+      if (el.clientHeight) offsets[name] = [el.scrollLeft, el.scrollTop];
+    }
+    const expanded = [...scrollers.detail.querySelectorAll("details")].map(el => el.open);
+    return { offsets, expanded };
+  }
+
+  function saveScroll() {
+    const view = history.state?.algebra;
+    if (!view || restoring || pendingNavigation) return;
+    const scroll = readScroll();
+    if (JSON.stringify(view.scroll) === JSON.stringify(scroll)) return;
+    history.replaceState({ ...history.state, algebra: { ...view, scroll } }, "");
+  }
+
+  function restoreScroll(scroll) {
+    if (!scroll) return;
+    scrollers.detail.querySelectorAll("details").forEach((el, i) => {
+      el.open = Boolean(scroll.expanded[i]);
+    });
+    const apply = () => {
+      for (const [name, [left, top]] of Object.entries(scroll.offsets)) {
+        scrollers[name]?.scrollTo({ left, top, behavior: "instant" });
+      }
+    };
+    apply();
+    // Let the browser finish restoring form controls and laying out the map.
+    scrollFrame = requestAnimationFrame(apply);
+  }
+
+  for (const type of ["click", "dblclick", "pagehide"]) window.addEventListener(type, saveScroll, true);
+  window.addEventListener("keydown", e => {
+    if (e.key === "Escape") saveScroll();
+  }, true);
+  // Record scrolling without a click as well, for Forward and reload.
+  document.addEventListener("scrollend", saveScroll, true);
+  tree.root.addEventListener("scrollend", saveScroll, true);
+
   function screenState() {
     return {
+      scroll: readScroll(),
       tab: document.querySelector(".tab-btn.active").dataset.tab,
       map: tree.screen(),
       midterm: els.toggleMidtermOnly.checked,
@@ -710,6 +766,7 @@
 
   function navigate(action = "push") {
     if (restoring) return;
+    cancelAnimationFrame(scrollFrame);
     // Coalesce synchronous changes from one interaction into one screen.
     if (!pendingNavigation) queueMicrotask(commitNavigation);
     pendingNavigation = action;
@@ -739,6 +796,7 @@
   }
 
   function restoreScreen(view) {
+    cancelAnimationFrame(scrollFrame);
     restoring = true;
     try {
       if (currentVideoTrickId) closeTrickVideoModal();
@@ -769,6 +827,7 @@
       }
       if (view.video) openTrickVideoModal(view.video);
       if (view.auth) openAuthModal();
+      restoreScroll(view.scroll);
     } finally {
       restoring = false;
     }
